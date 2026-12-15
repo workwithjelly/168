@@ -108,7 +108,7 @@ Use the first option that works for them.
 
 This works if you have a connected calendar, such as Google Calendar or Outlook. If you could but it isn't connected, tell them how to connect it, or offer Option B.
 
-1. **Pick the calendar.** A separate calendar called "168" is best because it's easy to hide or delete later. If you can't create one, ask them to make it or ask which calendar to use.
+1. **Pick the calendar.** Suggest a separate calendar called "Time blocks". Their main calendar stays for events and meetings, and this one holds the plan, so it's easy to hide or delete later. This helps most when they only use one calendar. If you can't create one, ask them to make it or ask which calendar to use.
 2. **Check for clashes** with events already there, and point them out.
 3. **Ask before adding anything.** Say how many blocks, which calendar, and which week. Wait for a clear yes.
 4. **Add the blocks** in their time zone. Use one repeating event for a block that happens on several days, ending that same week. Put "Planned with 168" in the description. Add no guests.
@@ -128,7 +128,7 @@ This checks the plan, then writes an `.ics` file that Google, Apple and Outlook 
 - **Apple Calendar (on a Mac):** double-click the file, choose a calendar, press OK.
 - **Outlook on the web:** Calendar > Add calendar > Upload from file > choose a calendar > Import.
 
-Suggest importing into a new calendar called "168", so it's easy to remove.
+Suggest importing into a new calendar called "Time blocks", so their main calendar stays for events and meetings.
 
 If you can't run code but can make files, write the `.ics` yourself with one event per block per day:
 
