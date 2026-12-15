@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>168: a budget for your time</title>
+<style>
+:root{--paper:#f7f6f3;--panel:#eeece7;--ink:#262527;--muted:#67646a;--line:#dedbd5;--accent:#262527;--tint:#e6e3dd;--orange:#d9540f;--mine:#d9540f;--open:#f5c6a8;--mineText:#a63d09;--warn:#a3200f;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:var(--sans)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:22px;padding:9px 16px;font-weight:500}
+button:hover:not(:disabled){background:var(--panel)}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.primary{background:var(--ink);border-color:var(--ink);color:#fff;padding:11px 20px}
+button.primary:hover:not(:disabled){background:#48464a}
+button.small{padding:6px 13px;font-size:14px}
+button.text{border:0;padding:8px 0;color:var(--muted)}
+button.text:hover:not(:disabled){background:none;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+input,select{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;min-width:0}
+:is(button,input,select,summary):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h2,h3,p{margin:0}h2{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.25}h3{font-size:15px;font-weight:600}
+p,.muted{color:var(--muted)}.hint{font-size:13px}
+.shell{max-width:1120px;margin:auto;padding:0 28px}
+.top{display:flex;align-items:center;justify-content:space-between;height:84px}
+.brand svg{display:block;width:62px;height:auto}
+nav{display:flex;gap:6px}
+.tab{border:0;color:var(--muted);padding:8px 14px}
+.tab.active{color:var(--ink);font-weight:600}
+.tab.active:after{content:"";display:block;height:2px;margin-top:3px;border-radius:2px;background:var(--ink)}
+.tab:not(.active):after{content:"";display:block;height:2px;margin-top:3px}
+main{padding:36px 0 20px}main:has(.planner){padding-top:6px}
+.sheet{max-width:720px;margin:auto}
+.head{font-size:clamp(34px,6vw,52px);font-weight:600;letter-spacing:-.035em;line-height:1.1;overflow-wrap:anywhere}
+.sub{font-size:16px;color:var(--muted);margin-top:8px}
+.sheet .sub{min-height:48px}
+.band{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-template-columns:repeat(42,minmax(0,1fr));gap:3px;margin:22px 0 10px}
+.band i{aspect-ratio:1;border-radius:3px;background:var(--open);transition:background .2s}
+.band .a{background:#cdc9c2}.band .b{background:#dedbd5}.band .mine{background:var(--mine)}.band .on{background:var(--ink)}
+.band .over{background:var(--warn)}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:30px}
+.key span{display:inline-flex;align-items:center;gap:7px}.key i{width:10px;height:10px;border-radius:3px;background:var(--open)}.key .a{background:#cdc9c2}.key .mine{background:var(--mine)}
+.item{display:flex;align-items:center;gap:8px;min-height:52px}
+.item .name{flex:1;min-width:0;border:0;border-radius:8px;text-align:left;font-size:17px;font-weight:400;padding:8px 0;overflow-wrap:anywhere}
+.item .name:hover:not(:disabled){background:none;text-decoration:underline;text-decoration-color:#b5b1aa;text-underline-offset:5px}
+.item .name[aria-pressed=true]{font-weight:600}
+.item .name small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.item .val{border:0;min-width:92px;padding:8px 6px;font-size:17px;font-weight:500;text-align:center;border-radius:10px}
+.item .step{flex:none;width:38px;height:38px;padding:0;border:0;background:var(--panel);font-size:20px;line-height:1;font-weight:400}
+.item .step:hover:not(:disabled){background:#dfdcd5}
+.item.mine .name,.item.mine .val{color:var(--mineText);font-weight:500}
+.item.mine .step{background:#fae3d5;color:#84310a}
+.resting{margin-top:22px}.resting summary{color:var(--muted)}
+.resting .item{min-height:46px}.resting .name{color:var(--muted)}
+details summary{cursor:pointer;padding:10px 0;font-weight:500}
+.foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 20px;margin-top:34px}
+#transferPanel{margin-top:30px;padding:20px;border-radius:16px;background:var(--panel)}
+#transferPanel p{color:var(--ink);margin-bottom:14px}
+#transferPanel[hidden],#transferActions[hidden],[hidden]{display:none!important}
+.footer{display:flex;align-items:center;gap:4px 22px;flex-wrap:wrap;margin-top:46px;padding:16px 0 30px;font-size:13px;color:var(--muted)}
+.footer span:first-child{margin-right:auto}
+dialog{border:0;border-radius:20px;background:var(--paper);color:var(--ink);padding:26px;width:min(420px,94vw);box-shadow:0 18px 60px #26252733}
+dialog::backdrop{background:#26252766}
+.form{display:grid;gap:18px;margin-top:20px}
+.form label.f,.form .f{display:grid;gap:7px;font-weight:500;font-size:14px}
+.form input[type=text]{font-size:17px}
+.check{display:flex;gap:11px;align-items:flex-start;cursor:pointer}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--mine);flex:none}
+.check small{display:block;color:var(--muted);font-size:13px}
+.err{color:var(--warn);font-size:14px}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:22px}
+.leave{display:flex;gap:20px;margin-top:14px;padding-top:8px;border-top:1px solid var(--line)}
+.pair{display:inline-flex;gap:14px}
+.pair label{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-weight:400}
+.pair input{width:72px;text-align:center;font-size:18px;font-weight:500;color:var(--ink);appearance:textfield;-moz-appearance:textfield}
+.pair input::-webkit-inner-spin-button{appearance:none;margin:0}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.remove{border:0;font-size:20px;color:var(--muted)}
+.days{display:flex}.days label{position:relative}.days input{position:absolute;opacity:0;width:1px;height:1px}
+.days span{border:1px solid var(--line);cursor:pointer}.days input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.planHead{display:flex;align-items:center;gap:22px;margin-bottom:16px}
+.planHead>div{flex:1;min-width:0}
+.planHead .head{font-size:30px}
+.planHead .sub{margin-top:2px;font-size:14px}
+.planHead .sub input{border:0;background:none;padding:0 2px;font-weight:500;color:var(--ink)}
+.prog{height:5px;border-radius:5px;background:var(--line);margin-top:10px;overflow:hidden}.prog i{display:block;height:100%;border-radius:5px;background:var(--ink)}
+.calendarWrap{border:1px solid var(--line);margin:0}
+.calendar{display:grid}.calhead{text-align:center;border-bottom:1px solid var(--line);border-right:1px solid #eae7e1}
+.timecol,.daycol{position:relative;border-right:1px solid #eae7e1}
+.timecol span{position:absolute;transform:translateY(-50%);color:var(--muted)}
+.approval{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}.approval input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ink)}
+.blockitem{display:flex;align-items:center;gap:8px;padding:9px 0}.blockitem>div{flex:1;min-width:0}.blockitem b{font-weight:500}.blockitem small{display:block;color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;font-size:14px;max-width:92vw}
+.hidden{display:none!important}
+@media(max-width:760px){
+.shell{padding:0 18px}.top{height:70px}.tab{padding:8px 9px}nav{gap:0}main{padding-top:18px}
+.band{grid-template-rows:repeat(8,auto);grid-template-columns:repeat(21,minmax(0,1fr));gap:4px}
+.item .val{min-width:78px}.planHead{flex-wrap:wrap;gap:12px}.planHead .primary{width:100%}
+.foot .primary{width:100%}.toast{transform:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.val{text-decoration:underline dotted #b5b1aa;text-decoration-thickness:1px;text-underline-offset:6px}
+.val:hover:not(:disabled){text-decoration-style:solid}
+.item .val:last-child{text-align:right;padding-right:0}
+.how{margin-top:16px}.how details{border-top:1px solid var(--line)}.how details:last-child{border-bottom:1px solid var(--line)}
+.how ol{margin:0 0 14px;padding-left:20px;color:var(--muted)}.how li{margin:5px 0}.how a{color:var(--mineText)}
+.tip{margin-top:16px}.tip b,#calFile{font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+#calendarBox{width:min(480px,94vw);max-height:94vh;overflow:auto}
+@media(max-width:760px){.exportRow .primary{width:100%}}
+.demo{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;padding:8px 16px;border-radius:14px;background:var(--panel);font-size:14px}
+/* ---------- Block tab ---------- */
+.planner{display:grid;grid-template-columns:224px minmax(0,1fr);gap:16px;--hour:22px;--height:calc(var(--hour)*24 + 46px);margin:0 0 12px}
+.clashBanner{border:2px solid #c0321a;border-radius:18px;background:#fde6df;padding:14px 18px;margin-bottom:14px;font-size:14px}
+.clashBanner strong{font-size:17px;color:#9c2410}
+.clashBanner p{color:var(--ink);margin-top:2px}
+.clashBanner ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.clashBanner li{display:flex;align-items:center;justify-content:space-between;gap:12px;background:white;border-radius:12px;padding:7px 7px 7px 13px}
+.clashBanner button{flex:none;border:0;background:#b02d16;color:white;font-weight:600;font-size:13px}
+.clashBanner button:hover:not(:disabled){background:#8d210e}
+.planHead .primary{flex:none}
+.planKey{margin:0 0 4px}.planKey .free{background:#fdf1e9;box-shadow:inset 0 0 0 1px #f0c9b0}
+#tray{display:flex;flex-direction:column;min-width:0;height:var(--height)}
+#tray h3{margin-bottom:4px}
+#tray .hint{margin:0 0 10px;font-family:var(--sans);font-size:13px}
+#trayList{overflow:auto;padding:2px 5px 2px 2px;overscroll-behavior:contain}
+.pick{display:block;width:100%;text-align:left;background:white;border:1px solid var(--line);border-radius:14px;margin-bottom:7px;padding:9px 13px 10px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pick:hover:not(:disabled){background:white;border-color:var(--orange)}
+.pick strong{display:flex;align-items:center;gap:8px;font-size:15px;overflow-wrap:anywhere}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.pick small{display:block;margin-top:4px;font:13px/1.4 var(--sans);color:var(--muted)}
+.pick small.over{color:var(--warn);font-weight:600}
+.fill{display:block;height:5px;margin-top:8px;border-radius:5px;overflow:hidden;background:var(--line)}
+.fill i{display:block;height:100%;background:var(--c,var(--orange));border-radius:5px}
+.pick.done{background:transparent;cursor:pointer}
+.pick.done strong{color:var(--muted)}
+#gridScroll{margin:0;overflow-x:auto;overflow-y:hidden;border-radius:12px;position:relative;overscroll-behavior:contain}
+.calendar{position:relative;min-width:760px;grid-template-columns:58px repeat(7,minmax(98px,1fr));background:white}
+.calhead{height:44px;padding:6px 3px;background:var(--panel);font:600 14px var(--sans)}
+.calhead span{font-weight:400;color:var(--muted);margin-left:3px}
+.calhead small{display:block;margin-top:2px;font:500 12px var(--sans);color:var(--mineText)}
+.timecol,.daycol{height:calc(var(--hour)*24);background:repeating-linear-gradient(transparent 0 calc(var(--hour) - 1px),#ece9e3 calc(var(--hour) - 1px) var(--hour))}
+.timecol{background:white}
+.timecol span{right:7px;font:11px var(--sans);background:white;white-space:nowrap}
+.daycol{cursor:pointer}
+.slot,.ghost,.addHere{position:absolute;box-sizing:border-box}
+.slot{container-type:size;min-height:5px}.ghost{min-height:16px}
+.slot{background:var(--bg);border-left:3px solid var(--c);box-shadow:0 0 0 1px white;border-radius:5px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;z-index:1}
+.slot:hover,.slot:focus-within{z-index:4}
+.slot .slotBody{display:grid;align-content:start;grid-template-columns:minmax(0,1fr);position:relative;width:100%;height:100%;padding:3px 4px 0 6px;border:0;border-radius:4px;text-align:left;overflow:hidden;cursor:grab;line-height:1.25}
+.slot .slotBody:hover:not(:disabled){background:#2524260d}
+.slot .slotBody:active,.pick:active{cursor:grabbing}
+.slotBody b,.slotBody small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slotBody b{font-size:12px}.slotBody small{font:11px/1.3 var(--sans)}
+.slot.clash{border-left-color:#c0321a;outline:2px solid #c0321a;outline-offset:-2px;background:repeating-linear-gradient(-45deg,#fbd3c8 0 6px,#fde9e3 6px 12px)}
+@container (max-height:33px){.slot .slotBody{display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 5px;padding:0 3px 0 6px}.slotBody b,.slotBody small{flex:none;max-width:100%;line-height:100cqh}.grip{height:9px;bottom:-3px}.grip:after{margin-top:2px}}
+@container (max-height:15px){.slotBody b{font-size:10px}.slotBody small,.erase{display:none!important}}
+@container (max-height:9px){.slotBody b{display:none}}
+.erase{position:absolute;right:0;top:0;width:26px;height:min(26px,100%);padding:0;border:0;border-radius:6px;background:var(--bg);font-size:18px;line-height:1;z-index:2;opacity:0}
+.slot:hover .erase,.erase:focus-visible{opacity:1}
+.grip{position:absolute;left:0;right:0;bottom:-4px;height:14px;cursor:ns-resize;opacity:0;z-index:2}
+.slot:hover .grip{opacity:1}
+.grip:after{content:"";display:block;width:26px;margin:4px auto 0;border-bottom:3px solid var(--c);border-radius:3px}
+.slot.flash{animation:flash .5s 3 alternate}
+@keyframes flash{to{box-shadow:0 0 0 3px var(--c)}}
+.ghost,.addHere{left:1px;right:1px;pointer-events:none;overflow:hidden;border-radius:5px;font:600 12px var(--sans);padding:3px 5px}
+.ghost{background:#ffffffcc;border:2px dashed var(--ink);color:var(--ink);z-index:5}
+.addHere{background:#25242609;color:var(--muted);height:calc(var(--hour)*.95);padding-top:2px;z-index:0}
+.dragTag{position:fixed;z-index:100;pointer-events:none;color:white;background:#272524;padding:8px 11px;border-radius:9px;font:600 13px var(--sans)}
+.legend{flex-wrap:wrap;gap:6px 16px;margin:0 0 6px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.eachDay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+#plan2 .actions{position:sticky;bottom:-26px;margin:14px -26px -26px;padding:14px 26px 20px;background:var(--paper);z-index:3}
+.when .lab{flex:0 0 40px;font-weight:600}
+.open{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:4px 0 4px;font-size:13px;color:var(--muted)}
+.open button{border:1px solid #f3cdb5;background:#fdeee4;color:#84310a;padding:6px 10px;font-size:13px;font-weight:600}
+.open button small{font-weight:400}
+.open button:hover:not(:disabled){background:#fae0cf}
+.open button[aria-pressed=true]{background:#84310a;border-color:#84310a;color:white}
+.more{display:flex;flex-wrap:wrap;gap:0 18px}
+.dayTabs,.onPhone{display:none}
+.exportRow{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.exportRow .approval{margin:0}
+.toast{display:flex;align-items:center;gap:14px;border-radius:24px;z-index:110}
+.toast button{border:0;padding:4px 10px;color:#fff;font-weight:700}
+.toast button:hover:not(:disabled){background:#ffffff22}
+
+#plan2{width:min(480px,94vw);padding:26px;max-height:94vh;overflow:auto;overscroll-behavior:contain}
+#plan2 h2,#chooser h2,#scopeAsk h2{font-size:23px}
+#plan2 .sub,#chooser .sub,#scopeAsk .sub{margin-top:5px;font-size:14px}
+#plan2 fieldset{border:0;padding:0;margin:22px 0 0;min-width:0}
+#plan2 legend{padding:0;margin-bottom:9px;font:600 14px var(--sans)}
+.splits{display:flex;flex-wrap:wrap;gap:8px}
+.splits button,.seg button{border:1px solid var(--line);background:white;border-radius:14px;padding:9px 14px;text-align:left}
+.splits b{display:block;font-size:15px}.splits small{font-size:12px;color:var(--muted)}
+.splits button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
+.splits button[aria-pressed=true] small{color:var(--accent)}
+.seg{display:flex;gap:8px}.seg button{flex:1;text-align:center}
+#plan2 .days{margin:0;gap:6px;flex-wrap:nowrap}
+#plan2 .days label{flex:1}
+#plan2 .days span{display:block;text-align:center;padding:11px 0;background:white;border-radius:12px;font:600 13px var(--sans)}
+#plan2 .days input:checked+span{background:var(--tint);border-color:var(--accent);color:var(--accent)}
+.when{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}
+.when select{flex:1;min-width:0;background:white;font:600 16px var(--sans);padding:11px 8px}
+.when .remove{border-radius:50%;width:36px}
+#plan2 .text{font:600 13px var(--sans);color:var(--accent);padding:7px 0}
+.result{margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--panel);font-size:14px;line-height:1.45}
+.result strong{display:block}
+.result[data-over=true]{background:#f6e0d6}.result[data-over=true] strong{color:var(--warn)}
+.result .fill{margin:9px 0 0}
+.result .line{justify-content:flex-start;flex-wrap:wrap;gap:8px;margin-top:11px}
+.result .line button{background:white;border-color:var(--line);font-size:13px}
+.result em{display:block;font-style:normal;color:var(--muted);margin-top:9px;font-size:13px}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:20px}
+.actions .del{margin-right:auto;border:0;color:var(--warn);padding-inline:6px}
+#chooser{width:min(380px,94vw);padding:24px}
+#chooseList{display:grid;gap:7px;margin:16px 0 0;max-height:52vh;overflow:auto;padding:2px}
+#chooseList button{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:14px;padding:11px 13px;text-align:left}
+#chooseList button:hover{border-color:var(--orange)}
+#chooseList b{flex:1;font-size:15px;overflow-wrap:anywhere}#chooseList small{color:var(--muted);font-size:13px}
+#scopeAsk{width:min(400px,94vw)}
+#scopeAsk .seg{margin-top:18px}
+#scopeNote{margin-top:12px;font-size:13px}
+@media(max-width:760px){
+.planner{grid-template-columns:minmax(0,1fr);gap:8px}
+.clashBanner li{align-items:flex-start;flex-direction:column}
+#tray{height:auto}#tray .hint{margin-bottom:6px}
+#trayList{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.pick{flex:0 0 150px;margin:0}
+.onDesk{display:none}.onPhone{display:inline}
+.dayTabs{display:flex;gap:4px;margin-bottom:8px}
+.dayTabs button{flex:1;min-width:0;padding:8px 0;border:0;border-radius:12px;background:var(--panel);font-size:13px;line-height:1.35}
+.dayTabs button small{display:block;font-size:12px;color:var(--muted)}
+.dayTabs button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+.calendar{min-width:0;grid-template-columns:58px minmax(0,1fr)}
+.calhead,.daycol:not(.current){display:none}
+.erase,.grip{display:none!important}
+.slotBody b{font-size:14px}.slotBody small{font-size:13px}
+#plan2{padding:20px}#plan2 .actions{bottom:-20px;margin:12px -20px -20px;padding:12px 20px 16px}#plan2 .days{gap:4px}
+.toast{left:14px;right:14px;bottom:14px;justify-content:space-between}
+}
+
+.daycol{background-color:#fdf5ef}.slot{border-radius:6px}.slotBody b{font-weight:600}
+.pick{border-color:transparent}.pick:hover:not(:disabled){border-color:#aaa59c}.pick strong{font-weight:500}.fill i{background:var(--c,var(--ink))}
+.pick.done .fill{display:none}
+.head+.sub .ask{padding:0;color:var(--mineText);font-weight:500}
+#plan2 .text{color:var(--muted)}
+.exportRow{border-top:0}
+.result{background:#fff}.sub .ask{text-align:left}
+</style></head><body><div class="shell"><header class="top"><div class="brand"><svg role="img" aria-label="168" viewBox="0 0 17 7" width="132" fill="currentColor" shape-rendering="crispEdges"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="13" y="0" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="15" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="16" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="13" y="3" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/></svg></div><nav aria-label="Main"><button class="tab" data-tab="audit">Last week</button><button class="tab" data-tab="budget">Budget</button><button class="tab" data-tab="blocks">Plan</button></nav></header>
+<div class="demo" id="demoNote" hidden><span>This is an example week, so you can look around.</span><button class="small" id="mineNow">Start my own</button><button class="text" id="keepDemo">Use this one</button></div>
+<main id="main"></main>
+<footer class="footer"><span><b id="mode" style="font-weight:500"></b> · Saved only in this browser</span><button class="text" id="blank">Start a new week</button><button class="text" id="saveJSON">Download my data</button></footer></div>
+<div class="toast hidden" id="toast" role="status"></div>
+<dialog id="editor" aria-labelledby="editTitle"><form id="editForm" novalidate><h2 id="editTitle"></h2><div class="form"><label class="f">Name<input type="text" id="nameField" autocomplete="off"></label><div class="f">Time each week<div id="durationBox"></div></div><label class="check"><input type="checkbox" id="mineField"><span>This is time for me<small>Shows in orange. For passions, rest, or anything you want more of.</small></span></label><p id="limitNote" class="err" role="alert" hidden></p></div><div class="actions"><button type="button" data-close>Cancel</button><button class="primary" id="saveActivity">Save</button></div><div class="leave" id="editMore"><button type="button" class="text" id="shelve">Leave out this week</button><button type="button" class="text" id="discard">Delete</button></div></form></dialog>
+<dialog id="deletion" aria-labelledby="deleteTitle"><h2 id="deleteTitle">Delete this activity?</h2><p class="sub" id="deleteText"></p><div class="actions"><button data-close autofocus>Cancel</button><button id="removeActivity" class="primary">Delete</button></div></dialog>
+<dialog id="auditEd" aria-labelledby="auditTitle"><form id="auditForm" novalidate><h2 id="auditTitle"></h2><div class="form"><label class="f">Name<input type="text" id="auditName" autocomplete="off"></label><div class="f">Time per day<div id="auditTime"></div></div><label class="f">How many days?<select id="auditDays"></select></label><p id="auditNote" class="err" role="alert" hidden></p></div><div class="actions"><button type="button" class="text" id="auditDelete" style="margin-right:auto">Delete</button><button type="button" data-close>Cancel</button><button class="primary" id="auditSave">Add</button></div></form></dialog>
+<dialog id="plan2" aria-labelledby="planTitle"><form id="planForm" style="display:block"><div id="planBody"></div></form></dialog>
+<dialog id="chooser" aria-labelledby="chooseTitle"><h2 id="chooseTitle"></h2><p class="sub" id="chooseSub"></p><div id="chooseList"></div><div class="actions"><button data-close>Cancel</button></div></dialog>
+<dialog id="scopeAsk" aria-labelledby="scopeTitle"><h2 id="scopeTitle"></h2><p class="sub" id="scopeSub"></p><div class="seg"><button id="scopeOne"></button><button id="scopeAll"></button></div><p id="scopeNote"></p><div class="actions"><button data-close>Cancel</button></div></dialog><dialog id="calendarBox" aria-labelledby="calTitle"><h2 id="calTitle">Your week is downloaded</h2><p class="sub">Look for <b id="calFile"></b> in your downloads, then add it to the calendar you use.</p>
+<div class="how"><details name="how" open><summary>Google Calendar</summary><ol><li>On a computer, open <a href="https://calendar.google.com/calendar/r/settings/export" target="_blank" rel="noopener">Google Calendar’s import page</a>. You can also get there from Settings, then Import &amp; export.</li><li>Choose “Select file from your computer” and pick the file.</li><li>Choose a calendar, then press Import.</li></ol></details>
+<details name="how"><summary>Apple Calendar</summary><ol><li>On a Mac, double-click the file.</li><li>Choose a calendar, then press OK.</li></ol></details>
+<details name="how"><summary>Outlook</summary><ol><li>Open Outlook on the web and go to Calendar.</li><li>Choose Add calendar, then Upload from file.</li><li>Pick the file and a calendar, then press Import.</li></ol></details></div>
+<p class="hint tip"><b>Tip:</b> make a new calendar called “168” first and add the file there. If your plan changes, you can delete that calendar and add a fresh one without touching anything else.</p>
+<div class="actions"><button id="again">Download again</button><button class="primary" data-close>Done</button></div></dialog><script>
+'use strict';
+const $=id=>document.getElementById(id), MAX=168, DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], fmt=n=>Number(Number(n).toFixed(2)).toString(), uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function monday(){let d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+7);return localDate(d)}function localDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+const exampleAudit=[['Sleep',7,7],['Work',5,9],['Walking',5,1],['Grocery shopping',1,2],['Content creation',3,2],['Reading',4,1.5],['Social media',7,3]];
+const exampleBudget=[['Sleep',56],['Work',45],['Meals',14],['Walking',7],['Workouts',4],['Daily routines',7],['Grocery shopping',2],['Content creation',10],['Scripting',3],['Weekly planning',2],['Reading',4],['Social media',5]];
+function fresh(demo=true){return {demo,week:monday(),audit:demo?exampleAudit.map(([name,count,hours])=>({id:uid(),name,count,hours})):[],budget:demo?exampleBudget.map(([name,hours])=>({id:uid(),name,hours})):[],blocks:[],approved:false,tab:'budget'}}
+let S=fresh();try{let stored=JSON.parse(localStorage.getItem('wwj-168-v3')||localStorage.getItem('wwj-168-v2')||localStorage.getItem('wwj-168-minimal-v1'));if(stored&&Array.isArray(stored.budget)&&Array.isArray(stored.audit)&&Array.isArray(stored.blocks))S=stored}catch(e){}function save(){try{localStorage.setItem('wwj-168-v3',JSON.stringify(S))}catch(e){}}function changed(){S.approved=false;save()}function toast(t,canUndo){$('toast').textContent=t;if(canUndo)$('toast').insertAdjacentHTML('beforeend','<button id="undo">Undo</button>');$('toast').classList.remove('hidden');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),canUndo?7000:2600)}function download(name,text,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function sumBudget(){return S.budget.reduce((n,r)=>n+Math.round(r.hours*60),0)/60}function sumAudit(){return S.audit.reduce((n,r)=>n+r.count*Math.round(r.hours*60),0)/60}
+function catalog(){
+ for(const r of [...S.audit,...S.budget,...(S.shelf||[])])r.hours=Math.round(r.hours*60)/60
+
+ if(!S.shelf){
+ S.shelf=S.demo?S.budget.splice(6):[]
+ S.drawers=['Unfiled','Daily life','Work','Leisure']
+ for(const r of [...S.budget,...S.shelf])r.drawer=S.demo?(['Work','Content creation','Scripting','Weekly planning'].includes(r.name)?'Work':['Reading','Social media'].includes(r.name)?'Leisure':'Daily life'):'Unfiled'
+ }
+ for(const r of [...S.budget,...S.shelf,...S.blocks,...S.audit]){
+ if(!r.ref)r.ref=S.serial=(S.serial||0)+1
+ r.drawer??='Unfiled'
+ }
+}
+const ref=r=>'№ '+String(r.ref).padStart(3,'0')
+function budgetLimit(hours,current=0){
+ const delta=Math.round(hours*60)-Math.round(current*60)
+ const free=Math.max(0,Math.round((168-sumBudget())*60))
+ if(delta<=free)return ''
+ return free===0?'Every hour is spoken for. Free some up first.':'Only '+hoursLabel(free/60)+' left. Free up '+hoursLabel((delta-free)/60)+' first.'
+}
+function moveCard(id,zone){
+ const include=zone==='week',src=include?S.shelf:S.budget,dest=include?S.budget:S.shelf
+ const i=src.findIndex(r=>r.id===id);if(i<0)return
+ if(include){const warning=budgetLimit(src[i].hours);if(warning){toast(warning);return}}
+ if(!include&&S.blocks.some(b=>b.activity===id)){
+ if(!confirm('Leave this out of the week? Its time blocks will be removed too.'))return
+ S.blocks=S.blocks.filter(b=>b.activity!==id)
+ }
+ dest.push(src.splice(i,1)[0]);changed()
+}
+function deleteActivity(id){
+ if(![...S.budget,...S.shelf].some(r=>r.id===id))return
+ S.budget=S.budget.filter(r=>r.id!==id)
+ S.shelf=S.shelf.filter(r=>r.id!==id)
+ S.blocks=S.blocks.filter(b=>b.activity!==id)
+ changed();render()
+}
+function transferHint(){
+ const total=sumAudit()
+ if(!S.audit.length)return 'Add an activity first.'
+ if(total>168)return 'That’s '+hoursLabel(total-168)+' over the 168 in a week.'
+ return 'Use last week’s hours as a starting point. You can adjust them in Budget.'
+}
+function resetTransfer(){
+ $('transferActions').hidden=false;$('transferPanel').hidden=true
+ $('transferHint').textContent=transferHint()
+}
+function transferAudit(confirmed){
+ if(S.tab!=='audit')return
+ const total=sumAudit()
+ if(!S.audit.length||total>168){resetTransfer();toast(transferHint());return}
+ if(!confirmed&&(S.budget.length||S.blocks.length)){
+ $('transferQuestion').textContent='Replace your current budget with '+hoursLabel(total)+' from last week?'+(S.blocks.length?' This also clears the time blocks in your plan.':'')
+ $('transferHint').textContent=''
+ $('transferActions').hidden=true;$('transferPanel').hidden=false
+ $('transferCancel').focus();$('transferPanel').scrollIntoView({block:'nearest'});return
+ }
+ if(confirmed&&$('transferPanel').hidden)return
+ const old=[...S.shelf,...S.budget],key=r=>r.name.trim().toLowerCase()
+ S.budget=S.audit.map(r=>({...old.find(x=>key(x)===key(r)),id:uid(),name:r.name,hours:Math.round(r.hours*60)*r.count/60}))
+ S.shelf=old.filter(x=>!S.budget.some(r=>key(r)===key(x)))
+ S.blocks=[];changed();go('budget');toast(hoursLabel(total)+' copied from last week.')
+}
+const mins=t=>{let [h,m]=t.split(':').map(Number);return h*60+m};const timeStr=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+function parts(source=S.blocks){let out=[];for(const b of source){for(const d of b.days){let start=mins(b.start),end=start+Math.round(b.hours*60);out.push({origin:d,id:b.id,activity:b.activity,day:d,start,end:Math.min(end,1440),overflow:false});if(end>1440)out.push({origin:d,id:b.id,activity:b.activity,day:(d+1)%7,start:0,end:end-1440,overflow:d===6})}}return out}
+const LONG=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
+/* Orange is the user's own time; everything else stays neutral */
+function tone(r){return r?.mine?'--bg:#f9d2b9;--c:#d9540f':S.budget.indexOf(r)%2?'--bg:#e9e6e0;--c:#aaa59c':'--bg:#dcd8d1;--c:#9a958c'}
+const toMin=h=>Math.round(h*60), lenLabel=m=>hoursLabel(m/60)
+function clock(m){m=(m%1440+1440)%1440;const h=Math.floor(m/60);return `${h%12||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`}
+function range(start,len){const a=clock(start),b=clock(start+len);return (a.slice(-2)===b.slice(-2)&&len<720?a.slice(0,-3):a)+' – '+b}
+const shortRange=(s,l)=>range(s,l).replaceAll(':00','')
+function dayNames(days){const d=[...days].sort((a,b)=>a-b),k=d.join('');return k==='0123456'?'Every day':k==='01234'?'Weekdays':k==='56'?'Weekends':d.map(x=>DAYS[x]).join(', ')}
+const activity=id=>S.budget.find(r=>r.id===id)
+const leftMin=r=>toMin(r.hours)-Math.round((coverage()[r.id]||0)*60)
+const placedMin=()=>S.blocks.reduce((n,b)=>n+toMin(b.hours)*b.days.length,0)
+function nextUp(){
+ const open=S.budget.filter(r=>leftMin(r)>0)
+ return open.find(r=>/sleep/i.test(r.name))||open.find(r=>/^work$|\bjob\b/i.test(r.name))||open.sort((a,b)=>!!b.mine-!!a.mine||leftMin(b)-leftMin(a))[0]
+}
+/* Open time: for every minute of the week, how long it stays free from there (max 24 h) */
+const WEEK=10080
+function openRuns(blocks=S.blocks){
+ const busy=new Uint8Array(WEEK),run=new Int16Array(WEEK)
+ for(const b of blocks)for(const d of b.days){const s=d*1440+mins(b.start),n=toMin(b.hours);for(let i=0;i<n;i++)busy[(s+i)%WEEK]=1}
+ for(let i=2*WEEK-1;i>=0;i--){const k=i%WEEK;run[k]=busy[k]?0:Math.min(1440,run[(k+1)%WEEK]+1)}
+ return run
+}
+const freeOn=(run,d)=>{let n=0;for(let i=0;i<1440;i++)if(run[d*1440+i])n++;return n}
+function overlapPairs(){
+ const p=parts(),out=new Map()
+ for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){
+ const a=p[i],b=p[j];if(a.day!==b.day||a.start>=b.end||b.start>=a.end)continue
+ const [x,y]=[a,b].map(q=>S.blocks.find(z=>z.id===q.id)).sort((m,n)=>m.hours-n.hours),key=x.id+y.id
+ if(!out.has(key))out.set(key,{small:x,big:y,days:new Set()});out.get(key).days.add(a.day)
+ }
+ return [...out.values()]
+}
+function blockMeter(){
+ const total=toMin(sumBudget()),placed=placedMin(),left=total-placed,r=nextUp()
+ const go=!S.budget.length?'<button class="primary" data-next="budget">Set your budget</button>':r?`<button class="primary" data-plan="${r.id}">${S.blocks.length?'Next: place':'Start with'} ${esc(r.name)}</button>`:''
+ return `<div class="planHead"><div><div class="head" role="status">${!total?'Nothing to place yet':left>0?big(left)+' left to place':left<0?big(-left)+' over budget':'Your week is planned'}</div><p class="sub">${total?`${lenLabel(placed)} of ${lenLabel(total)} placed · `:''}<label>Week of <input id="week" type="date" value="${S.week}"></label></p><div class="prog"><i style="width:${total?Math.min(100,100*placed/total):0}%"></i></div></div>${go}</div>`
+}
+function overlapHTML(pairs){
+ if(!pairs.length)return ''
+ const name=b=>esc(activity(b.activity)?.name||'Removed activity')
+ return `<div class="clashBanner" role="alert"><div><strong>${pairs.length===1?'Two activities share the same time':pairs.length+' overlaps to fix'}</strong><p>Overlapping hours get counted twice. Move one so your week adds up.</p></div><ul>${pairs.map(p=>`<li><span><b>${name(p.small)}</b> overlaps <b>${name(p.big)}</b> · ${dayNames([...p.days])}</span><button data-block-edit="${p.small.id}">Move ${name(p.small)}</button></li>`).join('')}</ul></div>`
+}
+function activityTray(){
+ return [...S.budget].sort((a,b)=>(leftMin(a)<=0)-(leftMin(b)<=0)).map(r=>{
+ const left=leftMin(r),total=toMin(r.hours),done=left<=0
+ return `<button class="pick ${done?'done':''}" data-pick="${r.id}" style="${tone(r)}"><strong><i class="dot"></i>${esc(r.name)}</strong><small class="${left<0?'over':''}">${left<0?lenLabel(-left)+' over budget':done?'✓ All '+lenLabel(total)+' placed':left===total?lenLabel(total)+' to place':lenLabel(left)+' of '+lenLabel(total)+' left'}</small><span class="fill"><i style="width:${Math.min(100,Math.max(0,100*(total-left)/total))}%"></i></span></button>`
+ }).join('')||'<p>Add activities in Budget first.</p>'
+}
+let phoneDay=0
+function dateOf(i){const d=new Date(S.week+'T12:00:00');d.setDate(d.getDate()+i);return d.getDate()}
+function blocksHTML(){
+ const p=parts(),pairs=overlapPairs(),run=openRuns()
+ return `${blockMeter()}${overlapHTML(pairs)}
+<div class="planner"><aside id="tray"><h3>Activities</h3><p class="hint"><span class="onDesk">Click one to plan its week, or drag it onto a day.</span><span class="onPhone">Tap one to plan its week, or tap an empty time below.</span></p><div id="trayList">${activityTray()}</div></aside>
+<div><div class="dayTabs" role="group" aria-label="Day">${DAYS.map((d,i)=>`<button data-phone-day="${i}" aria-label="${LONG[i]}" aria-pressed="${i===phoneDay}">${d}<small>${dateOf(i)}</small></button>`).join('')}</div>
+<div class="calendarWrap" id="gridScroll"><div class="calendar"><div class="calhead"></div>${DAYS.map((d,i)=>`<div class="calhead">${d}<span>${dateOf(i)}</span><small>${freeOn(run,i)?lenLabel(freeOn(run,i)).replace(' min',' m')+' free':'Full'}</small></div>`).join('')}<div class="timecol">${Array.from({length:23},(_,i)=>`<span style="top:${(i+1)/24*100}%">${i===11?'Noon':`${(i+1)%12||12} ${i+1<12?'AM':'PM'}`}</span>`).join('')}</div>${DAYS.map((d,i)=>`<div class="daycol ${i===phoneDay?'current':''}" data-day="${i}">${dayHTML(p,i)}</div>`).join('')}</div></div></div></div>
+<div class="key planKey"><span><i class="a"></i>Spoken for</span><span><i class="mine"></i>Set aside for you</span><span><i class="free"></i>Open</span></div>
+<details><summary>List of time blocks (${S.blocks.length})</summary><div class="blocklist">${S.blocks.map(b=>{const n=esc(activity(b.activity)?.name||'Removed activity');return `<div class="blockitem"><div><b>${n}</b><small>${dayNames(b.days)} · ${range(mins(b.start),toMin(b.hours))}</small></div><button class="small" data-block-edit="${b.id}" aria-label="Edit ${n}">Edit</button><button class="small" data-block-remove="${b.id}" aria-label="Remove ${n}">Remove</button></div>`}).join('')||'<p class="hint">Nothing placed yet.</p>'}</div></details>
+<div class="exportRow"><p>${pairs.length?'Fix the overlaps above to add your week to a calendar.':S.blocks.length?'Happy with your week? Put it where you’ll see it.':'Once you’ve placed something, you can send it to your calendar.'}</p><button class="primary" id="exportICS" ${S.blocks.length&&!pairs.length?'':'disabled'}>Download for my calendar</button></div>`
+}
+
+function coverage(){let m={};S.blocks.forEach(b=>m[b.activity]=(m[b.activity]||0)+b.hours*b.days.length);return m}
+function go(tab){S.tab=tab;render();window.scrollTo({top:0,behavior:'instant'})}function icsEscape(s){return String(s).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,')}function stamp(d){return localDate(d).replaceAll('-','')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00'}function exportICS(){if(!S.blocks.length||overlapPairs().length)return;let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Work With Jelly//168 Time Budget//EN','CALSCALE:GREGORIAN'];for(let b of S.blocks){let r=S.budget.find(x=>x.id===b.activity);if(!r)continue;for(let day of b.days){let [y,m,d]=S.week.split('-').map(Number),start=new Date(y,m-1,d+day,0,mins(b.start)),end=new Date(start);end.setMinutes(end.getMinutes()+Math.round(b.hours*60));lines.push('BEGIN:VEVENT',`UID:${S.week}-${b.id}-${day}@168.local`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z')}`,`DTSTART:${stamp(start)}`,`DTEND:${stamp(end)}`,`SUMMARY:${icsEscape(r.name)}`,'DESCRIPTION:Planned with 168','END:VEVENT')}}lines.push('END:VCALENDAR');download('168-time-blocks-'+S.week+'.ics',lines.join('\r\n')+'\r\n','text/calendar;charset=utf-8');$('calFile').textContent='168-time-blocks-'+S.week+'.ics';if(!$('calendarBox').open)$('calendarBox').showModal()}
+document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab||b.dataset.next){go(b.dataset.tab||b.dataset.next);return}switch(b.id){case'keepDemo':S.demo=false;render();break;case'mineNow':case'blank':if(confirm('Start a blank week? This clears what’s here now. To keep a copy, cancel and choose Download my data first.')){S=fresh(false);S.tab='audit';render()}break;case'copyAudit':transferAudit(false);break;case'transferCancel':resetTransfer();$('copyAudit').focus();break;case'transferAccept':transferAudit(true);break;case'copyBudget':{let t='Weekly time budget · '+S.week+'\n'+S.budget.map(r=>r.name+': '+hoursLabel(r.hours)+'').join('\n')+'\nAllocated: '+hoursLabel(sumBudget())+'\nRemaining: '+hoursLabel(168-sumBudget())+'';try{await navigator.clipboard.writeText(t);toast('Budget copied')}catch(e){download('168-budget.txt',t,'text/plain');toast('Budget exported as text')}break}case'saveJSON':download('168-time-budget-'+S.week+'.json',JSON.stringify(S,null,2),'application/json');toast('Data exported');break;case'exportICS':exportICS();break}});
+let drag=null,skipClick=false
+function hoursLabel(h){
+ const n=Math.round(h*60),m=Math.abs(n)
+ return (n<0?'−':'')+([m>=60?Math.floor(m/60)+' h':'',m%60?m%60+' min':''].filter(Boolean).join(' ')||'0 min')
+}
+function pair(kind,id,h,name){
+ const m=Math.round(h*60),max=['edit','budget'].includes(kind)?168:24
+ return `<span class="pair" data-kind="${kind}" data-key="${id}" data-max="${max}" data-original="${m}"><label><input type="number" inputmode="numeric" min="0" max="${max}" step="1" aria-label="${esc(name)} hours" value="${Math.floor(m/60)}">h</label><label><input type="number" inputmode="numeric" min="0" max="59" step="1" aria-label="${esc(name)} minutes" value="${m%60}">min</label></span>`
+}
+function readPair(box){
+ const [h,m]=box.querySelectorAll('input')
+ if(!h.validity.valid||!m.validity.valid||Number(m.value)>59)return null
+ const total=Number(h.value)*60+Number(m.value)
+ return total>0&&total<=Number(box.dataset.max)*60?total/60:null
+}
+/* ---------- The 168 tiles ---------- */
+let sel=null,selTab=null
+const big=m=>m%60?lenLabel(m):`${m/60} ${m===60?'hour':'hours'}`
+const isAre=m=>m===60?'is':'are'
+const listNames=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1)
+const guessMine=n=>/passion|hobby|side project|content creation|reading|creative/i.test(n)
+const sameName=(a,b)=>a.name.trim().toLowerCase()===b.name.trim().toLowerCase()
+const byMine=list=>[...list].sort((a,b)=>!!a.mine-!!b.mine)
+/* One tile per hour. Each tile takes the activity that fills the middle of that hour. */
+function paintBand(items){
+ const tiles=$('band').children,ends=[];let at=0
+ items.forEach((x,i)=>{at+=x.min;ends.push({end:at,cls:x.id===sel?'on':x.mine?'mine':i%2?'b':'a'})})
+ for(let i=0;i<168;i++)tiles[i].className=ends.find(e=>i*60+30<e.end)?.cls||''
+}
+const bandHTML=key=>`<div class="band" id="band" aria-hidden="true">${'<i></i>'.repeat(168)}</div><div class="key" aria-hidden="true">${key}</div>`
+
+/* ---------- Budget ---------- */
+function rowHTML(r){
+ const n=esc(r.name),m=toMin(r.hours)
+ return `<div class="item ${r.mine?'mine':''}"><button class="name" data-sel="${r.id}" aria-pressed="${sel===r.id}">${n}</button><button class="step" data-step="-1" data-id="${r.id}" aria-label="Less ${n}" ${m<=15?'disabled':''}>−</button><button class="val" data-edit="${r.id}" aria-label="Edit ${n}, ${lenLabel(m)}" title="Edit">${lenLabel(m)}</button><button class="step" data-step="1" data-id="${r.id}" aria-label="More ${n}" ${toMin(sumBudget())>=10080?'disabled':''}>+</button></div>`
+}
+function budgetHTML(){
+ return `<section class="sheet"><div aria-live="polite"><div class="head" id="head"></div><p class="sub" id="sub"></p></div>
+${bandHTML('<span><i class="a"></i>Spoken for</span><span><i class="mine"></i>Set aside for you</span><span><i></i>Still open</span>')}
+<div id="rows"></div>
+<button class="text" id="newCard">+ Add activity</button>
+<details class="resting" id="resting"><summary></summary><div id="shelfRows"></div></details>
+<div class="foot"><button class="text" id="copyBudget">Copy budget</button><button class="primary" id="plan" data-next="blocks">Plan my week</button></div></section>`
+}
+function paintBudget(){
+ const items=byMine(S.budget),total=toMin(sumBudget()),open=10080-total,mine=items.filter(r=>r.mine),kept=mine.reduce((n,r)=>n+toMin(r.hours),0),pick=items.find(r=>r.id===sel)
+ let head,sub
+ if(pick){
+ const m=toMin(pick.hours),was=S.audit.find(a=>sameName(a,pick)),wasMin=was&&toMin(was.hours)*was.count
+ head=`${esc(pick.name)} takes ${Math.round(m/100.8)||'under 1'}%`
+ sub=`${big(m)} of the 168 in your week.${was?wasMin===m?' Same as last week.':` Last week it was ${big(wasMin)}.`:''}`
+ }else if(open<0){head=`${big(-open)} too many`;sub='A week only has 168. Trim something below.'}
+ else if(!items.length){head='168 hours are yours';sub='Start with what you can’t skip, like sleep and work. See what’s left.'}
+ else if(!open){head=kept?`${big(kept)} ${isAre(kept)} yours`:'Every hour is spoken for';sub=kept?`Set aside for ${esc(listNames(mine.map(r=>r.name)))}. The rest of your week is spoken for.`:'Want some back? Take it from anything below.'}
+ else{head=`${big(open)} ${isAre(open)} yours`;sub=(kept?`Plus ${big(kept)} set aside for ${esc(listNames(mine.map(r=>r.name)))}.`:'After everything you already do.')+' <button class="text ask" id="forMe">What do you want to make time for?</button>'}
+ $('head').innerHTML=head;$('sub').innerHTML=sub
+ paintBand(items.map(r=>({id:r.id,min:toMin(r.hours),mine:r.mine})))
+ const f=document.activeElement?.dataset||{},key=f.step?`[data-step="${f.step}"][data-id="${f.id}"]`:f.sel?`[data-sel="${f.sel}"]`:''
+ $('rows').innerHTML=items.map(rowHTML).join('')
+ if(key)$('rows').querySelector(key)?.focus({preventScroll:true})
+ $('newCard').disabled=open<=0;$('plan').disabled=open<0||!total
+ $('resting').hidden=!S.shelf.length
+ $('resting').querySelector('summary').textContent=`Not this week (${S.shelf.length})`
+ $('shelfRows').innerHTML=S.shelf.map(r=>`<div class="item"><button class="name" data-edit="${r.id}">${esc(r.name)}</button><span class="muted">${lenLabel(toMin(r.hours))}</span><button class="small" data-include="${r.id}" aria-label="Add ${esc(r.name)} to this week">Add</button></div>`).join('')
+}
+function nudge(id,dir){
+ const r=activity(id);if(!r)return
+ const m=toMin(r.hours),open=10080-toMin(sumBudget()),next=dir>0?m+Math.min(60,open):m>60?m-60:Math.max(15,m-15)
+ if(next===m)return
+ r.hours=next/60;changed();paintBudget()
+}
+
+/* Activity dialog */
+let editing=null,pendingDelete=null
+function openEditor(r,forMe){
+ editing=r||null
+ if(!r&&sumBudget()>=168)return toast('Every hour is spoken for. Free some up first.')
+ $('editTitle').textContent=r?'Edit activity':forMe?'Make time for something':'Add an activity'
+ $('nameField').value=r?.name||''
+ $('durationBox').innerHTML=pair('edit','dialog',r?.hours??Math.min(1,168-sumBudget()),'Weekly time')
+ $('mineField').checked=r?!!r.mine:!!forMe
+ $('limitNote').hidden=true
+ $('editMore').hidden=!r;$('shelve').hidden=!r||!S.budget.includes(r)
+ $('saveActivity').textContent=r?'Save':'Add'
+ $('editor').showModal();$('nameField').focus()
+}
+function saveActivity(){
+ const note=t=>{$('limitNote').textContent=t;$('limitNote').hidden=false}
+ const name=$('nameField').value.trim(),hours=readPair($('durationBox').firstElementChild),mine=$('mineField').checked
+ if(!name)return note('Give it a name.')
+ if([...S.budget,...S.shelf].some(r=>r!==editing&&sameName(r,{name})))return note('You already have an activity with that name.')
+ if(!hours)return note('Enter between 1 minute and 168 hours.')
+ const warning=(!editing||S.budget.includes(editing))&&budgetLimit(hours,editing?.hours??0);if(warning)return note(warning)
+ if(editing)Object.assign(editing,{name,hours,mine});else S.budget.push({id:uid(),name,hours,mine,drawer:'Unfiled'})
+ $('editor').close();changed();render()
+}
+
+/* ---------- Last week ---------- */
+function auditHTML(){
+ return `<section class="sheet"><div aria-live="polite"><div class="head" id="head"></div><p class="sub" id="sub"></p></div>
+${bandHTML('<span><i class="a"></i>What you did</span><span><i></i>Not accounted for</span>')}
+<div id="rows"></div>
+<button class="text" id="newAudit">+ Add activity</button>
+<div id="transferActions" class="foot"><button class="text" data-next="budget">Skip to budget</button><button class="primary" id="copyAudit">Start my budget from this</button></div>
+<p id="transferHint" class="hint" role="status" hidden></p>
+<div id="transferPanel" hidden><p id="transferQuestion"></p><div class="line"><button id="transferCancel">Cancel</button><button class="primary" id="transferAccept">Replace budget</button></div></div></section>`
+}
+function paintAudit(){
+ const items=S.audit.map(r=>({...r,min:toMin(r.hours)*r.count,mine:false})),total=items.reduce((n,r)=>n+r.min,0),gap=10080-total,pick=items.find(r=>r.id===sel)
+ let head,sub
+ if(pick){head=`${esc(pick.name)} took ${Math.round(pick.min/100.8)||'under 1'}%`;sub=`${big(pick.min)} of the 168 in your week.`}
+ else if(!items.length){head='Where did last week go?';sub='Add what you remember, starting with sleep and work. Rough guesses are fine.'}
+ else if(gap>0){head=`${big(gap)} ${gap===60?'isn’t':'aren’t'} accounted for`;sub='Add what you remember. Whatever’s left may be time you didn’t know you had.'}
+ else if(!gap){head='All 168 hours found';sub='That’s your whole week.'}
+ else{head=`${big(-gap)} too many`;sub='A week only has 168. Check for things you did at the same time.'}
+ $('head').innerHTML=head;$('sub').textContent=sub
+ paintBand(items);resetTransfer()
+ $('copyAudit').disabled=!items.length||gap<0
+ const f=document.activeElement?.dataset?.sel
+ $('rows').innerHTML=items.map(r=>{const n=esc(r.name);return `<div class="item"><button class="name" data-sel="${r.id}" aria-pressed="${sel===r.id}">${n}<small>${lenLabel(toMin(r.hours))}, ${r.count===7?'every day':r.count>7?r.count+' times':r.count+(r.count===1?' day':' days')}</small></button><button class="val" data-audit="${r.id}" aria-label="Edit ${n}, ${lenLabel(r.min)}" title="Edit">${lenLabel(r.min)}</button></div>`}).join('')
+ if(f)$('rows').querySelector(`[data-sel="${f}"]`)?.focus({preventScroll:true})
+}
+let auditRow=null
+function openAudit(r){
+ auditRow=r||null
+ $('auditTitle').textContent=r?'Edit activity':'What did you do?'
+ $('auditName').value=r?.name||'';$('auditTime').innerHTML=pair('quick','audit',r?.hours??1,'Time per day')
+ $('auditDays').innerHTML=options([1,2,3,4,5,6,7],r?.count??7,v=>v===7?'Every day':v===1?'1 day':v>7?v+' times':v+' days')
+ $('auditNote').hidden=true;$('auditDelete').hidden=!r;$('auditSave').textContent=r?'Save':'Add'
+ $('auditEd').showModal();$('auditName').focus()
+}
+function saveAudit(){
+ const note=t=>{$('auditNote').textContent=t;$('auditNote').hidden=false}
+ const name=$('auditName').value.trim(),hours=readPair($('auditTime').firstElementChild),count=+$('auditDays').value
+ if(!name)return note('Give it a name.')
+ if(S.audit.some(r=>r!==auditRow&&sameName(r,{name})))return note('That’s already on your list.')
+ if(!hours)return note('Enter between 1 minute and 24 hours.')
+ if(auditRow)Object.assign(auditRow,{name,hours,count});else S.audit.push({id:uid(),name,hours,count})
+ $('auditEd').close();changed();render()
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ const d=b.dataset
+ if(d.sel){sel=sel===d.sel?null:d.sel;return S.tab==='audit'?paintAudit():paintBudget()}
+ if(d.step)return nudge(d.id,+d.step)
+ if(d.edit)return openEditor([...S.budget,...S.shelf].find(r=>r.id===d.edit))
+ if(d.include){moveCard(d.include,'week');return paintBudget()}
+ if(d.audit)return openAudit(S.audit.find(r=>r.id===d.audit))
+ switch(b.id){
+ case'newCard':return openEditor()
+ case'forMe':return openEditor(null,true)
+ case'shelve':$('editor').close();moveCard(editing.id,'shelf');return render()
+ case'discard':
+ pendingDelete=editing.id
+ $('deleteText').textContent=`“${editing.name}” will be removed from your budget${S.blocks.some(x=>x.activity===editing.id)?', along with its time blocks':''}. Last week stays as it is.`
+ return $('deletion').showModal()
+ case'removeActivity':$('deletion').close();$('editor').close();return deleteActivity(pendingDelete)
+ case'newAudit':return openAudit()
+ case'auditDelete':S.audit=S.audit.filter(r=>r!==auditRow);$('auditEd').close();changed();return render()
+ }
+})
+$('editForm').addEventListener('submit',e=>{e.preventDefault();saveActivity()})
+$('auditForm').addEventListener('submit',e=>{e.preventDefault();saveAudit()})
+document.addEventListener('change',e=>{
+ const t=e.target
+ if(t.id==='week'){const d=new Date(t.value+'T12:00:00');if(t.value&&!isNaN(d)){d.setDate(d.getDate()-((d.getDay()+6)%7));S.week=localDate(d);changed()}return render()}
+})
+document.addEventListener('focusin',e=>{if(e.target.closest('.pair input'))e.target.select()})
+function render(){
+ if(!['audit','budget','blocks'].includes(S.tab))S.tab='budget'
+ if(selTab!==S.tab){sel=null;selTab=S.tab}
+ const tray=$('trayList'),pos=[tray?.scrollTop||0,tray?.scrollLeft||0]
+ catalog()
+ for(const r of [...S.budget,...S.shelf])r.mine??=guessMine(r.name)
+ $('mode').textContent=S.demo?'Example week':'Your week';$('demoNote').hidden=!S.demo
+ document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('active',b.dataset.tab===S.tab);b.setAttribute('aria-current',b.dataset.tab===S.tab?'page':'false')})
+ $('main').innerHTML=S.tab==='audit'?auditHTML():S.tab==='budget'?budgetHTML():blocksHTML()
+ if(S.tab==='audit')paintAudit();else if(S.tab==='budget')paintBudget()
+ else{$('trayList').scrollTop=pos[0];$('trayList').scrollLeft=pos[1];fitDay()}
+ save()
+}
+
+/* ---------- Block tab: placing, editing, dragging ---------- */
+let undo=null
+function act(msg,fn,raised){
+ const before={blocks:JSON.stringify(S.blocks),raised}
+ fn();changed();render();undo=before;toast(msg,true)
+}
+function undoLast(){
+ if(!undo)return
+ S.blocks=JSON.parse(undo.blocks).filter(b=>activity(b.activity))
+ const r=undo.raised&&activity(undo.raised.id);if(r)r.hours=undo.raised.hours
+ undo=null;changed();render();toast('Undone')
+}
+const without=(b,day)=>S.blocks.flatMap(x=>x!==b?[x]:b.days.length>1?[{...b,days:b.days.filter(d=>d!==day)}]:[])
+
+/* Turn a number of hours into sensible sessions */
+const isMeal=r=>/meal|eat|lunch|dinner|breakfast/i.test(r.name)
+function splits(r,total){
+ if(total<=0)return []
+ const run=openRuns()
+ const audited=S.audit.find(a=>a.name.trim().toLowerCase()===r.name.trim().toLowerCase())
+ const aim=audited&&audited.count<=7?audited.count:/sleep|routine/i.test(r.name)?7:/^work$/i.test(r.name)?5:Math.max(1,Math.min(7,total<=120?1:Math.round(total/60)))
+ const out=[]
+ for(let n=1;n<=7;n++)for(const t of n===7?[1,2,3]:[1]){
+ const len=total/(n*t)
+ if(n*t>1&&(len%5||len<15)||len>600||isMeal(r)&&n<7&&total>=420||t>1&&len>120||t===3&&!isMeal(r))continue
+ out.push({n,t,len,score:Math.abs(n-aim)*20+(len%30?25:0)+(isMeal(r)?(t===2?-200:t===3?-50:0):t>1?30:0)})
+ }
+ if(!out.length)for(const n of [7,5]){const len=Math.min(1440,Math.floor(total/n/15)*15);if(len)out.push({n,t:1,len,score:Math.abs(n-aim)})}
+ for(const o of out)if(!arrange(r,o,run))o.score+=400
+ const tidy=out.filter(o=>o.len%15===0||o.t===3)
+ return (tidy.length?tidy:out).sort((a,b)=>a.score-b.score).slice(0,4)
+}
+const SPREAD={1:[0],2:[1,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5],7:[0,1,2,3,4,5,6]}
+function clashes(days,start,len,ignore=S.blocks){
+ const mine=parts([{id:'new',days,start:timeStr(start),hours:len/60}]),out=[]
+ for(const x of parts(ignore))for(const m of mine)if(x.day===m.day&&x.start<m.end&&m.start<x.end)out.push(x)
+ return out
+}
+/* Finding open time */
+const wants=(r,t)=>{
+ if(isMeal(r))return {1:[720],2:[720,1140],3:[480,720,1140]}[t]||[720]
+ if(t===2)return [420,1260]
+ const n=r.name
+ return [/sleep/i.test(n)?1380:/^work$/i.test(n)?540:/workout|walk|gym|exercise|run|yoga|routine/i.test(n)?420:/read|social/i.test(n)||r.mine?1200:600]
+}
+const fits=(run,day,start,len)=>run[day*1440+start]>=len
+const gapStarts=()=>[...new Set([...QUARTERS,...S.blocks.map(b=>(mins(b.start)+toMin(b.hours))%1440)])].sort((a,b)=>a-b)
+const apart=(a,b,len)=>{const d=Math.abs(a-b);return Math.min(d,1440-d)>=len}
+/* Every start that is open on all the given days, best first */
+function openStarts(r,run,days,len,near,taken=[]){
+ const asleep=/sleep/i.test(r.name),awake=m=>asleep||m>=360&&m+len<=1380
+ const gap=m=>{const d=Math.abs(m-near);return asleep?Math.min(d,1440-d):d}
+ return gapStarts().filter(m=>days.every(d=>fits(run,d,m,len))&&taken.every(x=>apart(x,m,len))).sort((a,b)=>awake(b)-awake(a)||gap(a)-gap(b)||b-a)
+}
+function commonTimes(r,run,days,len,t){
+ const got=[];for(const w of wants(r,t)){const m=openStarts(r,run,days,len,w,got)[0];if(m===undefined)return null;got.push(m)}
+ return got.sort((a,b)=>a-b)
+}
+function perDay(r,run,days,len,t){
+ const out=[];for(const d of days){const got=commonTimes(r,run,[d],len,t);if(!got)return null;got.forEach(start=>out.push({day:d,start}))}
+ return out
+}
+function dayCombos(n,from=0){if(!n)return [[]];const out=[];for(let i=from;i<=7-n;i++)for(const rest of dayCombos(n-1,i+1))out.push([i,...rest]);return out}
+/* Same time every day if possible, then other days, then a different time per day */
+function arrange(r,o,run){
+ for(const days of [SPREAD[o.n],...dayCombos(o.n)]){const times=commonTimes(r,run,days,o.len,o.t);if(times)return {days:[...days],times,custom:null}}
+ for(const days of [SPREAD[o.n],...dayCombos(o.n)]){const custom=perDay(r,run,days,o.len,o.t);if(custom)return {days:[...days],times:[custom[0].start],custom}}
+ return null
+}
+const longestGap=(run,d)=>{let m=0;for(const s of gapStarts())m=Math.max(m,run[d*1440+s]);return m}
+function session(r){
+ const left=leftMin(r),last=S.blocks.findLast(b=>b.activity===r.id)
+ return left<=0?0:Math.min(left,last?toMin(last.hours):splits(r,left)[0]?.len||60)
+}
+function dropOne(id,day,start,max=1440){
+ const r=activity(id),len=r?Math.min(session(r),max,openRuns()[day*1440+start]):0;if(len<5)return
+ act(`${r.name} added: ${DAYS[day]} ${range(start,len)}`,()=>S.blocks.push({id:uid(),activity:id,days:[day],start:timeStr(start),hours:len/60}))
+}
+
+/* Plan dialog */
+let P=null
+function applySplit(o){
+ const r=activity(P.id);P.len=o.len;P.touched=false
+ Object.assign(P,arrange(r,o,openRuns(others()))||{days:[...SPREAD[o.n]],times:wants(r,o.t),custom:null})
+}
+function openPlan(id,b,origin){
+ const r=activity(id);if(!r)return
+ P={id,edit:b||null,origin:origin??b?.days[0],scope:'all',days:[],times:[],custom:null,len:60,raise:null,touched:false}
+ if(b)Object.assign(P,{days:[...b.days],times:[mins(b.start)],len:toMin(b.hours),touched:true})
+ else{const o=splits(r,leftMin(r));if(!o.length)return;P.options=[...o].sort((x,y)=>x.n*x.t-y.n*y.t);applySplit(o[0])}
+ drawPlan();$('plan2').showModal();$('plan2').scrollTop=0
+}
+/* Every single session in the plan */
+const sessions=()=>P.custom||P.days.flatMap(day=>P.times.map(start=>({day,start})))
+/* After days or length change, move times the user didn't pick themselves */
+function refit(){
+ const r=activity(P.id),run=openRuns(others());if(!P.days.length)return
+ if(P.custom){
+ const per=Math.max(1,P.custom.length/Math.max(1,new Set(P.custom.map(c=>c.day)).size))|0
+ P.custom=P.days.flatMap(d=>{const had=P.custom.filter(c=>c.day===d&&fits(run,d,c.start,P.len));if(had.length)return had;return perDay(r,run,[d],P.len,per)||[{day:d,start:wants(r,1)[0]}]})
+ }else if(!P.touched){const got=commonTimes(r,run,P.days,P.len,P.times.length);if(got)P.times=got}
+}
+const others=()=>!P.edit?S.blocks:P.scope==='all'?S.blocks.filter(b=>b!==P.edit):without(P.edit,P.origin)
+function planMath(){
+ const r=activity(P.id),used=others().filter(b=>b.activity===P.id).reduce((n,b)=>n+toMin(b.hours)*b.days.length,0)
+ const count=sessions().length,budget=toMin(P.raise??r.hours),need=P.len*count
+ return {r,count,budget,total:used+need,need,over:used+need-budget,room:budget-used}
+}
+function options(values,current,label){return [...new Set([...values,current])].sort((a,b)=>a-b).map(v=>`<option value="${v}" ${v===current?'selected':''}>${label(v)}</option>`).join('')}
+const QUARTERS=Array.from({length:96},(_,i)=>i*15),LENGTHS=Array.from({length:64},(_,i)=>(i+1)*15)
+function trouble(){
+ /* Sessions that hit another block, or each other */
+ const base=others(),run=openRuns(base),all=sessions(),bad=all.filter((x,i)=>!fits(run,x.day,x.start,P.len)||all.some((y,j)=>{if(j===i)return false;const d=Math.abs(x.day*1440+x.start-y.day*1440-y.start);return Math.min(d,WEEK-d)<P.len}))
+ const names=[...new Set(bad.flatMap(x=>clashes([x.day],x.start,P.len,base)).map(x=>activity(x.activity)?.name))].filter(Boolean)
+ return {run,bad,names}
+}
+function startMenu(days,current,run,taken){
+ return options(gapStarts(),current,clock).replace(/<option value="(\d+)"([^>]*)>([^<]*)/g,(all,m,sel,label)=>days.every(d=>fits(run,d,+m,P.len))&&taken.every(x=>apart(x,+m,P.len))?all:`<option value="${m}"${sel} disabled>${label} · taken`)
+}
+function drawPlan(){
+ const focus=document.activeElement?.dataset?.f,{r,count,budget,total,need,over,room}=planMath(),b=P.edit,many=b&&b.days.length>1,one=P.scope==='one',{run,bad,names}=trouble()
+ const fit=count?Math.floor(room/count/5)*5:0,canRaise=!budgetLimit(total/60,r.hours),each=count>1?' each':''
+ const open=P.days.length?openStarts(r,run,P.days,P.len,P.times[0]??600):[]
+ let msg
+ if(!P.days.length)msg='<strong>Pick at least one day.</strong>'
+ else if(over>0)msg=`<strong>That’s ${lenLabel(over)} more than your budget</strong>${count>1?`${count} × ${lenLabel(P.len)} is ${lenLabel(need)}.`:`This block is ${lenLabel(P.len)}.`} You have ${lenLabel(Math.max(0,room))} for it.<div class="line">${fit>=5?`<button type="button" data-f="fit" data-fit="${fit}">Shorten to ${lenLabel(fit)}${each}</button>`:''}${canRaise?`<button type="button" data-f="raise" data-raise="${total}">Raise budget to ${lenLabel(total)}</button>`:''}</div>`
+ else if(bad.length){
+ const days=dayNames([...new Set(bad.map(x=>x.day))]).replace('Every','every').replace('Week','week'),moved=P.days.length>1&&!one&&perDay(r,run,P.days,P.len,P.custom?1:P.times.length)
+ const same=commonTimes(r,run,P.days,P.len,P.times.length),longest=Math.floor(Math.min(...P.days.map(d=>longestGap(run,d)))/5)*5
+ const picks=P.times.length===1&&!P.custom?open.filter((m,i,a)=>a.slice(0,i).every(x=>Math.abs(x-m)>=Math.min(P.len,60))).slice(0,3).map((m,i)=>`<button type="button" data-f="q${i}" data-open="${m}">${clock(m)}</button>`).join(''):same?'<button type="button" data-f="same" data-same>Move to open times</button>':''
+ const lead=picks?(P.times.length===1&&!P.custom?'Open instead:':'There’s open time on these days.'):moved?'No single time is open on all of these days, but each day has room.':longest>=15?`The longest opening on all of these days is ${lenLabel(longest)}.`:'There’s no room left on at least one of these days. Try other days.'
+ msg=`<strong>${names.length?'Already taken by '+esc(names.join(' and ')):'These times overlap each other'}</strong>On ${days}. ${lead}<div class="line">${picks}${moved&&!picks?'<button type="button" data-f="spread" data-spread>Fit each day separately</button>':''}${!picks&&!moved&&longest>=15?`<button type="button" data-f="fit" data-fit="${longest}">Shorten to ${lenLabel(longest)}</button>`:''}</div>`
+ }else msg=`<strong>${P.custom?count+' open spots, '+lenLabel(P.len)+' each':dayNames(P.days)+', '+P.times.map(t=>range(t,P.len)).join(' and ')}</strong>${lenLabel(total)} of ${lenLabel(budget)} placed${over<0?`, ${lenLabel(-over)} left for later`:''}${P.raise?' (budget raised)':''}<span class="fill"><i style="width:${100*total/budget}%"></i></span>`
+ /* One open time for each part of the day */
+ const PARTS=[['Morning',300,720],['Afternoon',720,1020],['Evening',1020,1320],['Night',1320,1740]]
+ const chips=P.custom||P.times.length!==1?[]:PARTS.map(([n,a,z])=>[n,open.find(m=>{const q=m<300?m+1440:m;return q>=a&&q<z})]).filter(x=>x[1]!==undefined)
+ const length=`<select data-f="len" data-len aria-label="How long">${options(LENGTHS,P.len,v=>lenLabel(v)+(!P.custom&&P.times.length===1?' (until '+clock(P.times[0]+v)+')':''))}</select>`
+ const when=P.custom?`<div class="when"><span class="lab">Each</span>${length}</div><div class="eachDay">${P.custom.map((c,i)=>`<div class="when"><span class="lab">${DAYS[c.day]}</span><select data-f="c${i}" data-custom="${i}" aria-label="${LONG[c.day]} start time">${startMenu([c.day],c.start,run,P.custom.filter((x,j)=>j!==i&&x.day===c.day).map(x=>x.start))}</select></div>`).join('')}</div><button type="button" class="text" data-f="same" data-same>Use the same time every day</button>`
+ :P.times.map((t,i)=>`<div class="when"><select data-f="t${i}" data-time="${i}" aria-label="Start time">${startMenu(P.days,t,run,P.times.filter((x,j)=>j!==i))}</select>${i===0?`<span>for</span>${length}`:`<button type="button" class="remove" data-time-remove="${i}" aria-label="Remove this time">×</button>`}</div>`).join('')
+ +(chips.length?`<div class="open"><span>Open:</span>${chips.map(([n,m],i)=>`<button type="button" data-f="p${i}" data-open="${m}" aria-pressed="${m===P.times[0]}"><small>${n}</small> ${clock(m)}</button>`).join('')}</div>`:'')
+ +`<div class="more">${!b&&P.times.length<4?'<button type="button" class="text" data-f="more" data-time-add>+ Another time of day</button>':''}${P.days.length>1&&!one?'<button type="button" class="text" data-f="spread2" data-spread>Different time each day</button>':''}</div>`
+ const perDayCount=P.days.length?count/P.days.length:0
+ $('planBody').innerHTML=`<h2 id="planTitle">${b?'Edit':'Plan'} ${esc(r.name)}</h2><p class="sub">${b?lenLabel(budget)+' budgeted this week':lenLabel(leftMin(r))+' to place this week'}</p>
+ ${many?`<fieldset><legend>What do you want to change?</legend><div class="seg"><button type="button" data-f="s1" data-scope="one" aria-pressed="${one}">Just ${LONG[P.origin]}</button><button type="button" data-f="s2" data-scope="all" aria-pressed="${!one}">All ${b.days.length} days</button></div></fieldset>`:''}
+ ${!b?`<fieldset><legend>How do you want to split it?</legend><div class="splits">${P.options.map((o,i)=>`<button type="button" data-f="o${i}" data-split="${i}" aria-pressed="${P.days.length===o.n&&perDayCount===o.t&&P.len===o.len}"><b>${o.n*o.t} × ${lenLabel(o.len)}</b><small>${o.t===2?'twice a day':o.t===3?'3 times a day':o.n===7?'every day':o.n===1?'all at once':o.n+' days'}</small></button>`).join('')}</div></fieldset>`:''}
+ <fieldset><legend>${one?'Which day?':'Which days?'}</legend><div class="days">${DAYS.map((d,i)=>`<label><input type="checkbox" data-f="d${i}" data-plan-day="${i}" aria-label="${LONG[i]}" ${P.days.includes(i)?'checked':''}><span>${d}</span></label>`).join('')}</div></fieldset>
+ <fieldset><legend>What time?</legend>${when}</fieldset>
+ <div class="result" data-over="${over>0||bad.length>0}" aria-live="polite" style="${tone(r)}">${msg}</div>
+ <div class="actions">${b?`<button type="button" class="del" data-plan-delete>${one?'Remove '+LONG[P.origin]:many?'Remove all '+b.days.length:'Remove'}</button>`:''}<button type="button" data-close>Cancel</button><button type="submit" class="primary" ${over>0||bad.length||!count?'disabled':''}>${b?'Save':'Add to calendar'}</button></div>`
+ if(focus)$('planBody').querySelector(`[data-f="${focus}"]`)?.focus({preventScroll:true})
+}
+$('planForm').addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return
+ const d=t.dataset
+ if('split' in d)applySplit(P.options[d.split])
+ else if('scope' in d){P.scope=d.scope;P.raise=null;P.custom=null;P.times=[mins(P.edit.start)];P.len=toMin(P.edit.hours);P.days=d.scope==='one'?[P.origin]:[...P.edit.days]}
+ else if('timeAdd' in d){const r=activity(P.id),near=Math.min(1260,Math.max(...P.times)+300);P.times.push(openStarts(r,openRuns(others()),P.days,P.len,near,P.times)[0]??near);P.touched=true}
+ else if('open' in d){P.times=[+d.open];P.touched=true}
+ else if('same' in d){const r=activity(P.id),run=openRuns(others()),t=P.custom?1:P.times.length;P.times=commonTimes(r,run,P.days,P.len,t)||wants(r,t);P.custom=null}
+ else if('spread' in d){const r=activity(P.id),run=openRuns(others());P.custom=P.days.flatMap(day=>P.times.map(start=>({day,start})));P.custom=P.custom.every(c=>fits(run,c.day,c.start,P.len))?P.custom:perDay(r,run,P.days,P.len,P.times.length)||P.custom}
+ else if('timeRemove' in d){P.times.splice(+d.timeRemove,1);P.touched=true}
+ else if('fit' in d){P.len=+d.fit;P.touched=P.touched&&sessions().every(x=>fits(openRuns(others()),x.day,x.start,P.len));refit()}
+ else if('raise' in d)P.raise=+d.raise/60
+ else if('planDelete' in d){
+ const {edit,origin,scope}=P,name=activity(P.id).name;$('plan2').close()
+ return act(`Removed ${name}${scope==='one'?' on '+LONG[origin]:''}`,()=>S.blocks=scope==='one'?without(edit,origin):S.blocks.filter(b=>b!==edit))
+ }else return
+ drawPlan()
+})
+$('planForm').addEventListener('change',e=>{
+ const d=e.target.dataset
+ if('planDay' in d){const i=+d.planDay;P.days=P.scope==='one'?[i]:P.days.includes(i)?P.days.filter(x=>x!==i):[...P.days,i].sort();refit()}
+ else if('custom' in d)P.custom[d.custom].start=+e.target.value
+ else if('time' in d){P.times[d.time]=+e.target.value;P.touched=true}
+ else if('len' in d){P.len=+e.target.value;refit()}
+ drawPlan()
+})
+$('planForm').addEventListener('submit',e=>{
+ e.preventDefault()
+ const {r,over,total,budget}=planMath();if(over>0||!P.days.length||trouble().bad.length)return
+ const {edit,days,len,raise}=P,keep=others(),old=r.hours,byStart=new Map();for(const x of sessions())byStart.set(x.start,[...(byStart.get(x.start)||[]),x.day])
+ $('plan2').close()
+ act(edit?`${r.name} updated`:`${r.name} added. ${total<budget?lenLabel(budget-total)+' left to place.':'All '+lenLabel(budget)+' placed.'}`,()=>{
+ if(raise)r.hours=raise
+ S.blocks=[...keep,...[...byStart].map(([t,on])=>({id:uid(),activity:r.id,days:on,start:timeStr(t),hours:len/60}))]
+ },raise?{id:r.id,hours:old}:null)
+ showDay(days.includes(phoneDay)?phoneDay:days[0])
+})
+function showDay(i){
+ phoneDay=i
+ document.querySelectorAll('.daycol').forEach(c=>c.classList.toggle('current',+c.dataset.day===i))
+ document.querySelectorAll('[data-phone-day]').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.phoneDay===i))
+}
+/* Size the hours so the whole day fits on screen */
+function fitDay(){
+ const g=$('gridScroll');if(!g)return
+ const phone=matchMedia('(max-width:760px)').matches,top=phone?84:g.getBoundingClientRect().top+scrollY+64
+ g.closest('.planner').style.setProperty('--hour',Math.max(phone?26:20,Math.min(48,(innerHeight-top)/24)).toFixed(2)+'px')
+}
+addEventListener('resize',fitDay)
+
+/* Click an empty time */
+let spot=null
+function openChooser(day,start,until){
+ spot={day,start,max:until}
+ $('chooseTitle').textContent=`${LONG[day]}, ${clock(start)}`
+ const open=S.budget.filter(r=>leftMin(r)>0)
+ $('chooseSub').textContent=open.length?`Open for ${lenLabel(until)}${until<1440?', until '+clock(start+until):''}. What goes here?`:'Your whole budget is already placed. Raise an activity’s hours in Budget to add more.'
+ $('chooseList').innerHTML=open.map(r=>`<button type="button" data-choose="${r.id}" style="${tone(r)}"><i class="dot"></i><b>${esc(r.name)}</b><small>adds ${lenLabel(Math.min(until,session(r)))} of ${lenLabel(leftMin(r))} left</small></button>`).join('')
+ $('chooser').showModal()
+}
+/* The open time under the pointer: a tidy half hour, or the start of the gap */
+function openAt(col,y){
+ const box=col.getBoundingClientRect(),day=+col.dataset.day,raw=Math.max(0,Math.min(1439,Math.floor((y-box.top)/box.height*1440))),run=openRuns()
+ if(!run[day*1440+raw])return null
+ let m=Math.floor(raw/30)*30;for(let i=raw;i>=m;i--)if(!run[day*1440+i]){m=i+1;break}
+ return {day,start:m,max:run[day*1440+m]}
+}
+function clearHover(){document.querySelectorAll('.addHere').forEach(x=>x.remove())}
+document.addEventListener('pointermove',e=>{
+ const col=e.target.closest?.('.daycol')
+ if(drag||e.pointerType==='touch'||!col||e.target!==col)return clearHover()
+ const at=openAt(col,e.clientY);if(!at)return clearHover()
+ const t=at.start,old=col.querySelector('.addHere');if(old?.dataset.t===String(t))return
+ clearHover();const h=document.createElement('div');h.className='addHere';h.dataset.t=t;h.style.top=t/14.4+'%';h.textContent='+ '+clock(t);col.append(h)
+})
+
+/* Clicks */
+document.addEventListener('click',e=>{
+ const t=e.target
+ if(t.closest('[data-close]')){t.closest('dialog').close();return}
+ if(t.id==='undo')return undoLast()
+ if(skipClick)return
+ const choose=t.closest('[data-choose]');if(choose){$('chooser').close();return dropOne(choose.dataset.choose,spot.day,spot.start,spot.max)}
+ const phone=t.closest('[data-phone-day]');if(phone)return showDay(+phone.dataset.phoneDay)
+ const plan=t.closest('[data-plan]');if(plan)return openPlan(plan.dataset.plan)
+ const list=t.closest('[data-block-edit]');if(list){const b=S.blocks.find(x=>x.id===list.dataset.blockEdit);return openPlan(b.activity,b)}
+ const gone=t.closest('[data-block-remove]');if(gone){const b=S.blocks.find(x=>x.id===gone.dataset.blockRemove);return act('Removed '+(activity(b.activity)?.name||'block'),()=>S.blocks=S.blocks.filter(x=>x!==b))}
+ const card=t.closest('[data-pick]')
+ if(card){
+ const r=activity(card.dataset.pick);if(leftMin(r)>0)return openPlan(r.id)
+ const own=S.blocks.filter(b=>b.activity===r.id);if(own.length===1)return openPlan(r.id,own[0])
+ if(own[0])showDay(own[0].days[0])
+ own.forEach(b=>document.querySelectorAll(`[data-slot="${b.id}"]`).forEach(x=>x.classList.add('flash')));return
+ }
+ const slot=t.closest('.slot')
+ if(slot){
+ const b=S.blocks.find(x=>x.id===slot.dataset.slot),day=+slot.dataset.origin;if(!b)return
+ if(t.closest('.erase'))return act(`Removed ${activity(b.activity)?.name||'block'} on ${LONG[day]}`,()=>S.blocks=without(b,day))
+ return openPlan(b.activity,b,day)
+ }
+ if(t.classList.contains('daycol')){const at=openAt(t,e.clientY);if(at)openChooser(at.day,at.start,at.max)}
+})
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&S.tab==='blocks'&&undo&&!document.querySelector('dialog[open]')&&!e.target.matches('input,select')){e.preventDefault();undoLast()}
+})
+
+/* Calendar drawing */
+function dayHTML(p,d){
+ const list=p.filter(x=>x.day===d).sort((a,b)=>a.start-b.start||b.end-a.end),groups=[]
+ for(const x of list){
+ let g=groups.at(-1)
+ if(!g||g.end<=x.start){g={end:x.end,lanes:[],items:[]};groups.push(g)}
+ g.end=Math.max(g.end,x.end);let lane=g.lanes.findIndex(end=>end<=x.start)
+ if(lane<0)lane=g.lanes.length
+ g.lanes[lane]=x.end;g.items.push({...x,lane})
+ }
+ return groups.map(g=>{
+ /* Stack like cards when every title stays readable, otherwise sit side by side */
+ const stack=g.items.every((a,i)=>g.items.every((b,j)=>j<=i||b.start>=a.end||b.start-a.start>=45)),w=100/g.lanes.length
+ return g.items.map(x=>{
+ const b=S.blocks.find(y=>y.id===x.id),r=activity(x.activity),name=r?.name||'Removed activity',len=toMin(b.hours),hit=g.items.some(y=>y!==x&&y.start<x.end&&x.start<y.end)
+ const left=stack?Math.min(60,x.lane*22):w*x.lane,width=stack?100-left:w,label=esc(`${name}, ${LONG[x.origin]} ${range(mins(b.start),len)}`)
+ const last=mins(b.start)+len<=1440||x.start===0&&x.day!==x.origin
+ return `<div class="slot ${hit?'clash':''}" data-slot="${x.id}" data-origin="${x.origin}" style="${tone(r)};top:${x.start/14.4}%;height:${(x.end-x.start)/14.4}%;left:${left}%;width:${width}%;${stack&&x.lane?'z-index:2':''}" title="${label}"><button class="slotBody" aria-label="Edit ${label}"><b>${esc(name)}</b><small>${shortRange(mins(b.start),len)}</small></button><button class="erase" aria-label="Remove ${label}">×</button>${last?'<span class="grip"></span>':''}</div>`
+ }).join('')}).join('')
+}
+
+/* Dragging (mouse and pen; touch uses taps so the page can scroll) */
+function clearGhost(){document.querySelectorAll('.ghost').forEach(x=>x.remove())}
+function ghost(n){
+ clearGhost()
+ for(const x of parts([{id:'ghost',days:[n.day],start:timeStr(n.start),hours:n.len/60}])){
+ const g=document.createElement('div');g.className='ghost';g.style.top=x.start/14.4+'%';g.style.height=(x.end-x.start)/14.4+'%';g.textContent=range(n.start,n.len)
+ document.querySelector(`.daycol[data-day="${x.day}"]`).append(g)
+ }
+}
+function track(){
+ if(!drag?.moved)return
+ const a=drag,grid=$('gridScroll'),rect=grid.getBoundingClientRect(),{x,y}=a
+ if(x<rect.left||x>=rect.right||y<rect.top+30||y>=rect.bottom+10){a.next=null;a.key='';clearGhost();a.tag.textContent=a.pick?'Drop on the calendar':'Let go to cancel';return}
+ const bx=grid.scrollLeft
+ grid.scrollLeft+=x>rect.right-28?8:x<rect.left+28?-8:0
+ const col=[...grid.querySelectorAll('.daycol')].find(el=>{const q=el.getBoundingClientRect();return x>=q.left&&x<q.right})
+ if(!col){a.next=null;a.key='';clearGhost();return}
+ const box=col.getBoundingClientRect(),day=+col.dataset.day,local=(y-box.top)/box.height*1440,step=Math.round((local-a.initial)/15)*15
+ let note='',want
+ if(a.resize){const len=Math.max(15,a.len+step),cap=Math.min(a.max,a.gap);note=len>cap?(a.gap<a.max?' · next block starts here':' · budget used up'):'';a.next={day:a.day,start:a.start,len:Math.min(1440,len,Math.max(cap,Math.min(15,a.len)))}}
+ else{
+ if(a.pick)want={day,start:Math.max(0,Math.min(1425,Math.round(local/15)*15)),len:a.len}
+ else{const t=a.start+step;want={day:(a.day+day-a.column+Math.floor(t/1440)+14)%7,start:(t%1440+1440)%1440,len:a.len}}
+ /* Never land on another block: slide to the closest opening that day */
+ if(!fits(a.run,want.day,want.start,want.len)){
+ const near=len=>gapStarts().filter(m=>fits(a.run,want.day,m,len)).sort((p,q)=>Math.abs(p-want.start)-Math.abs(q-want.start))[0]
+ let at=near(want.len);note=' · closest opening'
+ if(at===undefined&&a.pick){const len=Math.floor(longestGap(a.run,want.day)/5)*5;if(len>=15){want.len=len;at=near(len);note=' · all that fits'}}
+ if(at===undefined){a.next=null;a.key='';clearGhost();a.tag.textContent=`No ${lenLabel(a.len)} opening on ${LONG[want.day]}`;return}
+ want.start=at
+ }
+ a.next=want
+ }
+ const key=JSON.stringify(a.next)+note
+ if(a.key!==key){ghost(a.next);a.key=key;a.tag.textContent=`${DAYS[a.next.day]} ${range(a.next.start,a.next.len)} · ${lenLabel(a.next.len)}${note}`}
+ if(bx!==grid.scrollLeft)a.frame=requestAnimationFrame(track)
+}
+document.addEventListener('pointerdown',e=>{
+ const pick=e.target.closest('[data-pick]'),s=e.target.closest('.slot')
+ if(!s&&!pick||e.pointerType==='touch'||e.button!==0||!e.isPrimary||e.target.closest('.erase'))return
+ if(pick){const r=activity(pick.dataset.pick),len=session(r);if(!len)return;drag={pick:r.id,len,run:openRuns()}}
+ else{const b=S.blocks.find(x=>x.id===s.dataset.slot),r=activity(b.activity),len=toMin(b.hours);drag={b,slot:s,day:+s.dataset.origin,column:+s.parentElement.dataset.day,start:mins(b.start),len,max:len+Math.max(0,r?leftMin(r):0),initial:(e.clientY-s.parentElement.getBoundingClientRect().top)/s.parentElement.clientHeight*1440,resize:e.target.classList.contains('grip')};drag.run=openRuns(without(b,drag.day));drag.gap=drag.run[drag.day*1440+drag.start]||len}
+ Object.assign(drag,{pid:e.pointerId,x0:e.clientX,y0:e.clientY});e.target.setPointerCapture(e.pointerId)
+})
+document.addEventListener('pointermove',e=>{
+ if(!drag||drag.pid!==e.pointerId)return
+ if(!drag.moved){
+ if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<5)return
+ drag.moved=true;drag.tag=document.createElement('div');drag.tag.className='dragTag';document.body.append(drag.tag)
+ if(drag.slot)drag.slot.style.opacity='.35'
+ }
+ drag.x=e.clientX;drag.y=e.clientY
+ drag.tag.style.left=Math.max(4,Math.min(innerWidth-270,drag.x+12))+'px';drag.tag.style.top=Math.max(4,drag.y-46)+'px'
+ cancelAnimationFrame(drag.frame);track()
+})
+let pendingMove=null
+function finishDrag(cancel){
+ const a=drag;drag=null;if(!a?.moved)return
+ cancelAnimationFrame(a.frame);a.tag.remove();clearGhost();if(a.slot)a.slot.style.opacity=''
+ skipClick=true;setTimeout(()=>skipClick=false,0)
+ const n=a.next;if(cancel||!n)return
+ if(a.pick)return dropOne(a.pick,n.day,n.start,n.len)
+ if(n.start===a.start&&n.day===a.day&&n.len===a.len)return
+ pendingMove={...a,next:n}
+ if(a.b.days.length===1||n.day!==a.day)return commitMove('one')
+ const count=a.b.days.length,r=activity(a.b.activity),extra=r?(n.len-a.len)*count-leftMin(r):0
+ $('scopeTitle').textContent=a.resize?`Make it ${lenLabel(n.len)}?`:`Move to ${clock(n.start)}?`
+ $('scopeSub').textContent=`${r?.name||'This block'} repeats on ${count} days.`
+ $('scopeOne').textContent='Just '+LONG[a.day];$('scopeAll').textContent=`All ${count} days`
+ const rest=openRuns(S.blocks.filter(x=>x!==a.b)),blocked=a.b.days.filter(d=>!fits(rest,d,n.start,n.len)),tooMuch=n.len>a.len&&extra>0
+ $('scopeAll').disabled=tooMuch||blocked.length>0
+ $('scopeNote').textContent=blocked.length?`That time is already taken on ${dayNames(blocked).replace('Every','every').replace('Week','week')}, so only ${LONG[a.day]} can move there.`:tooMuch?`Changing all ${count} days would go ${lenLabel(extra)} over budget.`:''
+ $('scopeAsk').showModal()
+}
+function commitMove(scope){
+ const {b,day,next:n,resize}=pendingMove,name=activity(b.activity)?.name||'Block',to={start:timeStr(n.start),hours:n.len/60}
+ act(`${name} ${resize?'is now '+lenLabel(n.len):'moved to '+(scope==='one'?DAYS[n.day]+' ':'')+clock(n.start)}`,()=>{
+ S.blocks=scope==='all'?S.blocks.map(x=>x===b?{...b,...to}:x):b.days.length===1?S.blocks.map(x=>x===b?{...b,...to,days:[n.day]}:x):[...without(b,day),{id:uid(),activity:b.activity,days:[n.day],...to}]
+ })
+}
+$('scopeOne').addEventListener('click',()=>{$('scopeAsk').close();commitMove('one')})
+$('scopeAll').addEventListener('click',()=>{$('scopeAsk').close();commitMove('all')})
+document.addEventListener('pointerup',e=>{if(drag?.pid===e.pointerId)finishDrag(false)})
+document.addEventListener('pointercancel',()=>finishDrag(true))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')finishDrag(true)})
+
+
+document.addEventListener('click',e=>{if(e.target.closest('#again'))exportICS()})
+
+render();
+</script></body></html>
