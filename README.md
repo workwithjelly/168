@@ -4,7 +4,7 @@ You have 168 hours in a week. This shows you where they go.
 
 **[Open 168](https://workwithjelly.github.io/168/)** (free, no account)
 
-![168 showing 25 open hours in a week, with 10 hours set aside for a passion project](screenshot.jpg)
+![168 showing 25 open hours in a week, with 10 hours set aside for a passion project](168 screenshot.jpg)
 
 I used to feel too overwhelmed to even think about passion projects. Then I started budgeting my time the way I budgeted my money and realized I'd been overestimating how much of my week went to work. I actually had time for other things. I just couldn't see it.
 
