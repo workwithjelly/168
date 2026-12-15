@@ -12,10 +12,10 @@ I usually use my notebook to do this but with AI, this webapp is now possible.
 
 ## How it works
 
-1. **Last week.** Add what you remember. Rough guesses are fine.
-2. **Budget.** Decide where next week's hours go. Whatever's left is yours.
+1. **Last week.** Audit how you spent your time. Add what you remember. Rough guesses are fine. OR you can skip this.
+2. **Budget.** Decide where next week's hours go. You don't need to allocate everything.
 3. **Plan.** Place those hours in your week. It suggests open times and won't let things overlap.
-4. **Download for my calendar.** You get a file that works with Google, Apple and Outlook, plus the steps to add it.
+4. **Download for my calendar.** You get a file that works with Google, Apple and Outlook, plus the steps to add it. 
 
 The app starts with an example week so you can look around. Press **Start my own** when you're ready.
 
