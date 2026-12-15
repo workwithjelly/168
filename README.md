@@ -6,9 +6,9 @@ You have 168 hours in a week. This shows you where they go.
 
 ![168 showing 25 open hours in a week, with 10 hours set aside for a passion project](screenshot.jpg)
 
-I used to feel too overwhelmed to even think about passion projects. Then I budgeted my time and realized I'd been overestimating how much of my week went to work. I actually had time. I just couldn't see it.
+I used to feel too overwhelmed to even think about passion projects. Then I started budgeting my time the way I budgeted my money and realized I'd been overestimating how much of my week went to work. I actually had time for other things. I just couldn't see it.
 
-So I made something that lets you see it. Every tile is one hour.
+I usually use my notebook to do this but with AI, this webapp is now possible.
 
 ## How it works
 
