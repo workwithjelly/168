@@ -82,7 +82,7 @@ If you can run code, write the plan to a file and check it. The script catches o
 python3 scripts/make_calendar.py plan.json --check
 ```
 
-`plan.json` looks like this. `week` is the Monday of that week, and `start` uses a 24-hour clock:
+`plan.json` looks like this. `week` is the Monday of that week (unless their week starts another day, see below), and `start` uses a 24-hour clock:
 
 ```json
 {
@@ -97,6 +97,8 @@ python3 scripts/make_calendar.py plan.json --check
   ]
 }
 ```
+
+Not everyone's week starts on Monday at midnight. If they work nights, wake up late, or plan from another day, ask when their week starts and add two lines: `"firstDay"` (0 is Monday, 6 is Sunday) and `"dayStart"` (the hour their day starts, such as 14 for 2 PM). `week` is then the date of that first day. With a 2 PM start, a Monday block at `"03:00"` means Monday night, so it lands on Tuesday's date.
 
 A file downloaded from the 168 app works here too. Without code, check each day by hand from midnight to midnight.
 
