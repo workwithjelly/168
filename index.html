@@ -245,6 +245,20 @@ dialog::backdrop{background:#26252766}
 .weekSet{margin:14px 0 8px;font-size:14px}.weekSet .line2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.weekSet select{padding:7px 10px;font-size:16px;margin-left:4px}.weekSet small{display:block;margin-top:7px;font-size:13px;color:var(--muted)}
 .midnight{position:absolute;left:0;right:0;border-top:1px dashed #a39e96;pointer-events:none;z-index:0}.midnight span{position:absolute;right:4px;top:1px;font:600 11px var(--sans);color:var(--muted)}
 .result{background:#fff}.sub .ask{text-align:left}
+.sheet:has(.went){max-width:920px}
+.went{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start;margin-top:22px}
+.pieCard{position:sticky;top:20px;padding:30px;border-radius:20px;background:var(--panel)}
+.pie{position:relative;max-width:380px;margin:auto}.pie svg{display:block;width:100%;height:auto}
+#pie path{stroke:var(--panel);stroke-width:1.5;transition:opacity .15s}#pie .dim{opacity:.25}
+#pie .hit{fill:transparent;stroke:none;cursor:pointer}
+.pieMid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none;text-align:center}
+.pieMid b{font-size:clamp(38px,5.4vw,56px);font-weight:600;letter-spacing:-.035em;line-height:1.05}
+.pieMid span{font-size:15px;line-height:1.35;color:var(--muted);max-width:62%;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.wentTop{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding-bottom:8px}
+.wentList .item{border-top:1px solid var(--line)}.wentList #rows{border-bottom:1px solid var(--line)}
+.wentList .item.now .name{font-weight:600}
+.wentList .none{padding:18px 0;border-top:1px solid var(--line)}
+@media(max-width:640px){.went{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}.pieCard{position:static;padding:16px}.pie{max-width:200px}.pieMid b{font-size:34px}.pieMid span{font-size:13px;-webkit-line-clamp:2}}
 </style></head><body><div class="shell"><header class="top"><div class="brand"><svg role="img" aria-label="168" viewBox="0 0 17 7" width="132" fill="currentColor" shape-rendering="crispEdges"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="13" y="0" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="15" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="16" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="13" y="3" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/></svg></div><nav aria-label="Main"><button class="tab" data-tab="audit">Last week</button><button class="tab" data-tab="budget">Budget</button><button class="tab" data-tab="blocks">Plan</button></nav></header>
 <div class="demo" id="demoNote" hidden><span>This is an example week, so you can look around.</span><button class="small" id="mineNow">Start my own</button><button class="text" id="keepDemo">Use this one</button></div>
 <main id="main"></main>
@@ -518,11 +532,49 @@ function saveActivity(){
 }
 
 /* ---------- Last week ---------- */
+/* Where the week went: one slice per activity, in the same order as the list. */
+const HUES=['#2f5fa8', '#d39b25', '#cf6f8e', '#5c8a30', '#9a7fd6', '#a3622f', '#5b9bd8'],REST='#96918a'
+let slices=[]
+const pct=m=>{const p=m/100.8;return p&&p<1?'<1%':Math.round(p)+'%'}
+/* Colors stay readable up to 8 slices. With more, the smallest ones share one gray slice. */
+function paintPie(items,gap){
+ const over=items.length>8,big=over?[...items].sort((a,b)=>b.min-a.min).slice(0,7):items.slice(0,7),rest=items.filter(r=>!big.includes(r))
+ let n=0
+ slices=items.filter(r=>big.includes(r)).map(r=>({id:r.id,name:r.name,min:r.min,fill:HUES[n++]}))
+ if(rest.length)slices.push({id:rest.length===1?rest[0].id:'rest',ids:rest.map(r=>r.id),parts:rest,name:listNames(rest.map(r=>r.name)),min:rest.reduce((t,r)=>t+r.min,0),fill:REST})
+ if(gap>0)slices.push({id:'gap',name:'Not accounted for',min:gap,fill:'var(--open)'})
+ const total=slices.reduce((t,x)=>t+x.min,0),pt=(a,r)=>(100+r*Math.sin(a)).toFixed(2)+' '+(100-r*Math.cos(a)).toFixed(2);let at=0
+ const arc=(x,i,o,r,cls)=>{const l=x.b-x.a>Math.PI?1:0;return `<path ${cls} fill="${x.fill}" d="M${pt(x.a,o)}A${o} ${o} 0 ${l} 1 ${pt(x.b,o)}L${pt(x.b,r)}A${r} ${r} 0 ${l} 0 ${pt(x.a,r)}Z"/>`}
+ slices.forEach(x=>{x.a=at/total*2*Math.PI;at+=x.min;x.b=Math.min(at/total*2*Math.PI,x.a+2*Math.PI-.0001)})
+ /* The ring is thin, so each slice also gets a wider invisible area to point at. */
+ $('pie').innerHTML=`<g>${slices.map((x,i)=>arc(x,i,99,82,'')).join('')}</g><g>${slices.map((x,i)=>arc(x,i,100,40,`class="hit" data-slice="${i}"`)).join('')}</g>`
+ pieFocus()
+}
+/* The middle shows the whole week, or whichever slice is picked or pointed at. */
+function pieFocus(i,id=sel){
+ if(!$('pie'))return
+ const picked=slices.findIndex(x=>x.id===sel||x.ids?.includes(sel)),at=i??(picked<0?null:picked),slice=slices[at],x=slice?.parts?.find(r=>r.id===id)||slice,used=slices.reduce((t,s)=>t+(s.id==='gap'?0:s.min),0)
+ ;[...$('pie').firstChild.children].forEach((p,n)=>p.classList.toggle('dim',!!x&&n!==at))
+ ;document.querySelectorAll('#rows .item').forEach(p=>{const d=p.querySelector('[data-sel]').dataset.sel;p.classList.toggle('now',!!x&&(x.id===d||!!x.ids?.includes(d)))})
+ $('pieBig').textContent=x?pct(x.min):Math.round(used/6)/10+' h'
+ $('pieBig').style.color=!x&&used>10080?'var(--warn)':''
+ $('pieSmall').textContent=x?x.name:'of 168 hours'
+}
+document.addEventListener('pointerover',e=>{
+ if(S.tab!=='audit'||e.pointerType==='touch')return
+ const p=e.target.closest?.('[data-slice]'),row=e.target.closest?.('#rows .item')?.querySelector('[data-sel]')?.dataset.sel
+ const i=p?+p.dataset.slice:row?slices.findIndex(x=>x.id===row||x.ids?.includes(row)):-1
+ pieFocus(i<0?undefined:i,row||(i<0?sel:null))
+})
+document.addEventListener('click',e=>{
+ const p=e.target.closest?.('[data-slice]');if(!p)return
+ const x=slices[p.dataset.slice];if(x.id==='gap'||x.id==='rest'){sel=null;paintAudit();return pieFocus(+p.dataset.slice)}
+ sel=sel===x.id?null:x.id;paintAudit()
+})
 function auditHTML(){
  return `<section class="sheet"><div aria-live="polite"><div class="head" id="head"></div><p class="sub" id="sub"></p></div>
-${bandHTML('<span><i class="a"></i>What you did</span><span><i></i>Not accounted for</span>')}
-<div id="rows"></div>
-<button class="text" id="newAudit">+ Add activity</button>
+<div class="went"><div class="pieCard"><div class="pie"><svg viewBox="0 0 200 200" id="pie" aria-hidden="true"></svg><div class="pieMid" aria-hidden="true"><b id="pieBig"></b><span id="pieSmall"></span></div></div></div>
+<div class="wentList"><div class="wentTop"><h3>What you did</h3><button class="small" id="newAudit">+ Add activity</button></div><div id="rows"></div></div></div>
 <div id="transferActions" class="foot"><button class="text" data-next="budget">Skip to budget</button><button class="primary" id="copyAudit">Start my budget from this</button></div>
 <p id="transferHint" class="hint" role="status" hidden></p>
 <div id="transferPanel" hidden><p id="transferQuestion"></p><div class="line"><button id="transferCancel">Cancel</button><button class="primary" id="transferAccept">Replace budget</button></div></div></section>`
@@ -530,16 +582,18 @@ ${bandHTML('<span><i class="a"></i>What you did</span><span><i></i>Not accounted
 function paintAudit(){
  const items=S.audit.map(r=>({...r,min:toMin(r.hours)*r.count,mine:false})),total=items.reduce((n,r)=>n+r.min,0),gap=10080-total,pick=items.find(r=>r.id===sel)
  let head,sub
- if(pick){head=`${esc(pick.name)} took ${Math.round(pick.min/100.8)||'under 1'}%`;sub=`${big(pick.min)} of the 168 in your week.`}
+ if(pick){head=`${esc(pick.name)} took ${Math.round(pick.min/100.8)||'under 1'}%`;sub=`${big(pick.min)} of the 168 in your week: ${lenLabel(toMin(pick.hours))}, ${pick.count===7?'every day':pick.count>7?pick.count+' times':pick.count+(pick.count===1?' day':' days')}.`}
  else if(!items.length){head='Where did last week go?';sub='Add what you remember, starting with sleep and work. Rough guesses are fine.'}
  else if(gap>0){head=`${big(gap)} ${gap===60?'isn’t':'aren’t'} accounted for`;sub='Add what you remember. Whatever’s left may be time you didn’t know you had.'}
  else if(!gap){head='All 168 hours found';sub='That’s your whole week.'}
  else{head=`${big(-gap)} too many`;sub='A week only has 168. Check for things you did at the same time.'}
  $('head').innerHTML=head;$('sub').textContent=sub
- paintBand(items);resetTransfer()
+ paintPie(items,gap);resetTransfer()
  $('copyAudit').disabled=!items.length||gap<0
  const f=document.activeElement?.dataset?.sel
- $('rows').innerHTML=items.map(r=>{const n=esc(r.name);return `<div class="item"><button class="name" data-sel="${r.id}" aria-pressed="${sel===r.id}">${n}<small>${lenLabel(toMin(r.hours))}, ${r.count===7?'every day':r.count>7?r.count+' times':r.count+(r.count===1?' day':' days')}</small></button><button class="val" data-audit="${r.id}" aria-label="Edit ${n}, ${lenLabel(r.min)}" title="Edit">${lenLabel(r.min)}</button></div>`}).join('')
+ $('rows').innerHTML=items.map(r=>{const n=esc(r.name);return `<div class="item"><button class="name" data-sel="${r.id}" aria-pressed="${sel===r.id}">${n}</button><button class="val" data-audit="${r.id}" aria-label="Edit ${n}, ${lenLabel(r.min)}" title="Edit">${lenLabel(r.min)}</button></div>`}).join('')||'<p class="none">Nothing yet. Start with sleep.</p>'
+ pieFocus()
+
  if(f)$('rows').querySelector(`[data-sel="${f}"]`)?.focus({preventScroll:true})
 }
 let auditRow=null
