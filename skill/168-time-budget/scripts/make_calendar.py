@@ -56,8 +56,12 @@ def load(path):
         week = date.fromisoformat(str(data.get("week")))
     except ValueError:
         fail('"week" should be a date like 2026-12-21.')
-    if week.weekday():
-        fail(f'"week" should be a Monday. {week} is a {week:%A}; that week starts {week - timedelta(days=week.weekday())}.')
+    first, hour = data.get("firstDay") or 0, data.get("dayStart") or 0
+    if first not in range(7) or hour not in range(24):
+        fail('"firstDay" should be 0 (Monday) to 6 (Sunday), and "dayStart" an hour from 0 to 23.')
+    if week.weekday() != first:
+        starts = week - timedelta(days=(week.weekday() - first) % 7)
+        fail(f'"week" should be a {DAYS[first]}. {week} is a {week:%A}; that week starts {starts}.')
     names, budget = {}, {}
     for item in data.get("budget") or []:
         name = str(item.get("name", "")).strip()
@@ -83,11 +87,13 @@ def load(path):
         if not days:
             fail(f"a {name} block has no days.")
         for day in days:
-            blocks.append((day * 1440 + int(start[1]) * 60 + int(start[2]), minutes, name))
-    return week, budget, sorted(blocks)
+            # Times before dayStart belong to the night of that day, so they fall on the next date.
+            at = (int(start[1]) * 60 + int(start[2]) - hour * 60) % 1440 + hour * 60
+            blocks.append(((day - first) % 7 * 1440 + at, minutes, name))
+    return week, budget, sorted(blocks), first
 
 
-def check(budget, blocks):
+def check(budget, blocks, first_day=0):
     problems, notes = [], []
     total = sum(budget.values())
     if total > WEEK:
@@ -111,7 +117,7 @@ def check(budget, blocks):
                 shared = min(first[0] + first[1], second[0] + second[1]) - second[0]
                 if shared > 0:
                     at = second[0]
-                    problems.append(f"{first[2]} and {second[2]} overlap on {DAYS[at // 1440 % 7]} at {clock(at)} for {length(shared)}.")
+                    problems.append(f"{first[2]} and {second[2]} overlap on {DAYS[(first_day + at // 1440) % 7]} at {clock(at)} for {length(shared)}.")
     return problems, notes, total, sum(placed.values())
 
 
@@ -133,9 +139,9 @@ def fold(line):
 def calendar(week, blocks):
     made = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//168//Time Budget//EN", "CALSCALE:GREGORIAN"]
-    monday = datetime(week.year, week.month, week.day)
+    begins = datetime(week.year, week.month, week.day)
     for start, minutes, name in blocks:
-        begin = monday + timedelta(minutes=start)
+        begin = begins + timedelta(minutes=start)
         uid = hashlib.sha256(f"{week}|{name}|{start}".encode()).hexdigest()[:20]
         lines += ["BEGIN:VEVENT", f"UID:{uid}@168", f"DTSTAMP:{made}", f"DTSTART:{begin:%Y%m%dT%H%M%S}",
                   f"DTEND:{begin + timedelta(minutes=minutes):%Y%m%dT%H%M%S}", f"SUMMARY:{escape(name)}",
@@ -149,8 +155,8 @@ def main():
     ap.add_argument("-o", "--output", help="name of the calendar file")
     ap.add_argument("--check", action="store_true", help="only check, don't write a file")
     args = ap.parse_args()
-    week, budget, blocks = load(args.plan)
-    problems, notes, total, placed = check(budget, blocks)
+    week, budget, blocks, first = load(args.plan)
+    problems, notes, total, placed = check(budget, blocks, first)
     print(f"Week of {week}: {length(total)} budgeted, {length(placed)} placed, {length(max(0, WEEK - total))} open.")
     for n in notes:
         print("Note: " + n)
