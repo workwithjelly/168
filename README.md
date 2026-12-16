@@ -33,11 +33,17 @@ Then say:
 
 It should show you the plan and ask before it adds anything to your calendar.
 
+## Want it inside Claude?
+
+Press **Add as Claude artifact** at the bottom of the app and follow the steps. You get your own private copy that saves to your Claude account. Connect Google Calendar to Claude, and your time blocks can go to your calendar as you plan.
+
 ## What about my data?
 
 The app has no account, no sign-in and no tracking. What you type is saved only in your own browser and isn't sent anywhere. That also means it won't show up on your other devices, and clearing your browser data erases it. Press **Download my data** if you want a copy.
 
-The AI skill is different. Whatever you tell your AI goes to that AI company, and so does calendar information if you connect your calendar. If you'd rather keep it all to yourself, use the app.
+The Claude artifact saves your week to your Claude account. If you connect Google Calendar, it adds, changes and removes its own time blocks there, and shows your other events behind your plan.
+
+The AI skill is different too. Whatever you tell your AI goes to that AI company, and so does calendar information if you connect your calendar. If you'd rather keep it all to yourself, use the app.
 
 ## Make it yours
 
