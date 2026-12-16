@@ -242,6 +242,8 @@ dialog::backdrop{background:#26252766}
 .head+.sub .ask{padding:0;color:var(--mineText);font-weight:500}
 #plan2 .text{color:var(--muted)}
 .exportRow{border-top:0}
+.weekSet{margin:14px 0 8px;font-size:14px}.weekSet .line2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.weekSet select{padding:7px 10px;font-size:16px;margin-left:4px}.weekSet small{display:block;margin-top:7px;font-size:13px;color:var(--muted)}
+.midnight{position:absolute;left:0;right:0;border-top:1px dashed #a39e96;pointer-events:none;z-index:0}.midnight span{position:absolute;right:4px;top:1px;font:600 11px var(--sans);color:var(--muted)}
 .result{background:#fff}.sub .ask{text-align:left}
 </style></head><body><div class="shell"><header class="top"><div class="brand"><svg role="img" aria-label="168" viewBox="0 0 17 7" width="132" fill="currentColor" shape-rendering="crispEdges"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="13" y="0" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="15" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="16" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="13" y="3" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/></svg></div><nav aria-label="Main"><button class="tab" data-tab="audit">Last week</button><button class="tab" data-tab="budget">Budget</button><button class="tab" data-tab="blocks">Plan</button></nav></header>
 <div class="demo" id="demoNote" hidden><span>This is an example week, so you can look around.</span><button class="small" id="mineNow">Start my own</button><button class="text" id="keepDemo">Use this one</button></div>
@@ -261,10 +263,10 @@ dialog::backdrop{background:#26252766}
 <div class="actions"><button id="again">Download again</button><button class="primary" data-close>Done</button></div></dialog><dialog id="claudeBox" aria-labelledby="claudeTitle"><h2 id="claudeTitle">Use 168 inside Claude</h2><p class="sub">You get your own private copy. Your week saves to your Claude account, and your blocks can go straight to Google Calendar.</p><ol class="steps"><li><a id="getClaude" href="168-for-claude.html" download="168-for-claude.html">Download the Claude version</a></li><li><a id="askClaude" target="_blank" rel="noopener">Open Claude</a> with the message ready to send.</li><li>Attach the file, then send it.</li></ol><p class="hint tip">For the calendar, connect Google Calendar in Claude’s settings, under Connectors. What you plan here doesn’t move over on its own.</p><div class="actions"><button class="text" id="copyAsk" style="margin-right:auto">Copy the message</button><button class="primary" data-close>Done</button></div></dialog><script>
 'use strict';
 const $=id=>document.getElementById(id), MAX=168, DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], fmt=n=>Number(Number(n).toFixed(2)).toString(), uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function monday(){let d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+7);return localDate(d)}function localDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function nextStart(f=0){let d=new Date();d.setDate(d.getDate()-((d.getDay()+6-f+7)%7)+7);return localDate(d)}function localDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 const exampleAudit=[['Sleep',7,7],['Work',5,9],['Walking',5,1],['Grocery shopping',1,2],['Content creation',3,2],['Reading',4,1.5],['Social media',7,3]];
 const exampleBudget=[['Sleep',56],['Work',45],['Meals',14],['Walking',7],['Workouts',4],['Daily routines',7],['Grocery shopping',2],['Content creation',10],['Scripting',3],['Weekly planning',2],['Reading',4],['Social media',5]];
-function fresh(demo=true){return {demo,week:monday(),audit:demo?exampleAudit.map(([name,count,hours])=>({id:uid(),name,count,hours})):[],budget:demo?exampleBudget.map(([name,hours])=>({id:uid(),name,hours})):[],blocks:[],approved:false,tab:'budget'}}
+function fresh(demo=true){return {demo,week:nextStart(),audit:demo?exampleAudit.map(([name,count,hours])=>({id:uid(),name,count,hours})):[],budget:demo?exampleBudget.map(([name,hours])=>({id:uid(),name,hours})):[],blocks:[],approved:false,tab:'budget'}}
 let S=fresh();try{let stored=JSON.parse(localStorage.getItem('wwj-168-v3')||localStorage.getItem('wwj-168-v2')||localStorage.getItem('wwj-168-minimal-v1'));if(stored&&Array.isArray(stored.budget)&&Array.isArray(stored.audit)&&Array.isArray(stored.blocks))S=stored}catch(e){}function save(){try{localStorage.setItem('wwj-168-v3',JSON.stringify(S))}catch(e){}}function changed(){S.approved=false;save()}function toast(t,canUndo){$('toast').textContent=t;if(canUndo)$('toast').insertAdjacentHTML('beforeend','<button id="undo">Undo</button>');$('toast').classList.remove('hidden');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),canUndo?7000:2600)}function download(name,text,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function sumBudget(){return S.budget.reduce((n,r)=>n+Math.round(r.hours*60),0)/60}function sumAudit(){return S.audit.reduce((n,r)=>n+r.count*Math.round(r.hours*60),0)/60}
 function catalog(){
@@ -330,16 +332,20 @@ function transferAudit(confirmed){
  S.shelf=old.filter(x=>!S.budget.some(r=>key(r)===key(x)))
  S.blocks=[];changed();go('budget');toast(hoursLabel(total)+' copied from last week.')
 }
-const mins=t=>{let [h,m]=t.split(':').map(Number);return h*60+m};const timeStr=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
-function parts(source=S.blocks){let out=[];for(const b of source){for(const d of b.days){let start=mins(b.start),end=start+Math.round(b.hours*60);out.push({origin:d,id:b.id,activity:b.activity,day:d,start,end:Math.min(end,1440),overflow:false});if(end>1440)out.push({origin:d,id:b.id,activity:b.activity,day:(d+1)%7,start:0,end:end-1440,overflow:d===6})}}return out}
+/* A person's week can start on any day and hour. Blocks keep real clock times; positions count from the start of the day. */
+const first=()=>S.firstDay||0,off=()=>(S.dayStart||0)*60,order=()=>DAYS.map((_,i)=>(i+first())%7),inOrder=f=>order().map(i=>f(DAYS[i],i)),nth=d=>(d-first()+7)%7
+const isLate=()=>(S.dayStart||0)>=10,fromReal=m=>(m-off()+1440)%1440,usual=m=>isLate()?(m-420+1440)%1440:fromReal(m),nextDay=m=>m+off()>=1440?1:0
+const hourName=h=>h===12?'Noon':(h%12||12)+(h<12?' AM':' PM')
+const mins=t=>{let [h,m]=t.split(':').map(Number);return fromReal(h*60+m)};const timeStr=m=>(m=(m+off())%1440,`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`);
+function parts(source=S.blocks){let out=[];for(const b of source){for(const d of b.days){let start=mins(b.start),end=start+Math.round(b.hours*60);out.push({origin:d,id:b.id,activity:b.activity,day:d,start,end:Math.min(end,1440),overflow:false});if(end>1440)out.push({origin:d,id:b.id,activity:b.activity,day:(d+1)%7,start:0,end:end-1440,overflow:nth(d)===6})}}return out}
 const LONG=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
 /* Orange is the user's own time; everything else stays neutral */
 function tone(r){return r?.mine?'--bg:#f9d2b9;--c:#d9540f':S.budget.indexOf(r)%2?'--bg:#e9e6e0;--c:#aaa59c':'--bg:#dcd8d1;--c:#9a958c'}
 const toMin=h=>Math.round(h*60), lenLabel=m=>hoursLabel(m/60)
-function clock(m){m=(m%1440+1440)%1440;const h=Math.floor(m/60);return `${h%12||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`}
+function clock(m){m=((m+off())%1440+1440)%1440;const h=Math.floor(m/60);return `${h%12||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`}
 function range(start,len){const a=clock(start),b=clock(start+len);return (a.slice(-2)===b.slice(-2)&&len<720?a.slice(0,-3):a)+' – '+b}
 const shortRange=(s,l)=>range(s,l).replaceAll(':00','')
-function dayNames(days){const d=[...days].sort((a,b)=>a-b),k=d.join('');return k==='0123456'?'Every day':k==='01234'?'Weekdays':k==='56'?'Weekends':d.map(x=>DAYS[x]).join(', ')}
+function dayNames(days){const k=[...days].sort((a,b)=>a-b).join(''),d=[...days].sort((a,b)=>nth(a)-nth(b));return k==='0123456'?'Every day':k==='01234'?'Weekdays':k==='56'?'Weekends':d.map(x=>DAYS[x]).join(', ')}
 const activity=id=>S.budget.find(r=>r.id===id)
 const leftMin=r=>toMin(r.hours)-Math.round((coverage()[r.id]||0)*60)
 const placedMin=()=>S.blocks.reduce((n,b)=>n+toMin(b.hours)*b.days.length,0)
@@ -381,22 +387,39 @@ function activityTray(){
  return `<button class="pick ${done?'done':''}" data-pick="${r.id}" style="${tone(r)}"><strong><i class="dot"></i>${esc(r.name)}</strong><small class="${left<0?'over':''}">${left<0?lenLabel(-left)+' over budget':done?'✓ All '+lenLabel(total)+' placed':left===total?lenLabel(total)+' to place':lenLabel(left)+' of '+lenLabel(total)+' left'}</small><span class="fill"><i style="width:${Math.min(100,Math.max(0,100*(total-left)/total))}%"></i></span></button>`
  }).join('')||'<p>Add activities in Budget first.</p>'
 }
-let phoneDay=0
-function dateOf(i){const d=new Date(S.week+'T12:00:00');d.setDate(d.getDate()+i);return d.getDate()}
+let phoneDay=null
+function dateOf(i){const d=new Date(S.week+'T12:00:00');d.setDate(d.getDate()+nth(i));return d.getDate()}
 function blocksHTML(){
- const p=parts(),pairs=overlapPairs(),run=openRuns()
+ const p=parts(),pairs=overlapPairs(),run=openRuns();phoneDay??=first()
  return `${blockMeter()}${overlapHTML(pairs)}
 <div class="planner"><aside id="tray"><h3>Activities</h3><p class="hint"><span class="onDesk">Click one to plan its week, or drag it onto a day.</span><span class="onPhone">Tap one to plan its week, or tap an empty time below.</span></p><div id="trayList">${activityTray()}</div></aside>
-<div><div class="dayTabs" role="group" aria-label="Day">${DAYS.map((d,i)=>`<button data-phone-day="${i}" aria-label="${LONG[i]}" aria-pressed="${i===phoneDay}">${d}<small>${dateOf(i)}</small></button>`).join('')}</div>
-<div class="calendarWrap" id="gridScroll"><div class="calendar"><div class="calhead"></div>${DAYS.map((d,i)=>`<div class="calhead">${d}<span>${dateOf(i)}</span><small>${freeOn(run,i)?lenLabel(freeOn(run,i)).replace(' min',' m')+' free':'Full'}</small></div>`).join('')}<div class="timecol">${Array.from({length:23},(_,i)=>`<span style="top:${(i+1)/24*100}%">${i===11?'Noon':`${(i+1)%12||12} ${i+1<12?'AM':'PM'}`}</span>`).join('')}</div>${DAYS.map((d,i)=>`<div class="daycol ${i===phoneDay?'current':''}" data-day="${i}">${dayHTML(p,i)}</div>`).join('')}</div></div></div></div>
+<div><div class="dayTabs" role="group" aria-label="Day">${inOrder((d,i)=>`<button data-phone-day="${i}" aria-label="${LONG[i]}" aria-pressed="${i===phoneDay}">${d}<small>${dateOf(i)}</small></button>`).join('')}</div>
+<div class="calendarWrap" id="gridScroll"><div class="calendar"><div class="calhead"></div>${inOrder((d,i)=>`<div class="calhead">${d}<span>${dateOf(i)}</span><small>${freeOn(run,i)?lenLabel(freeOn(run,i)).replace(' min',' m')+' free':'Full'}</small></div>`).join('')}<div class="timecol">${Array.from({length:23},(_,i)=>`<span style="top:${(i+1)/24*100}%">${hourName((i+1+(S.dayStart||0))%24)}</span>`).join('')}</div>${inOrder((d,i)=>`<div class="daycol ${i===phoneDay?'current':''}" data-day="${i}">${midnightHTML(i)}${dayHTML(p,i)}</div>`).join('')}</div></div></div></div>
 <div class="key planKey"><span><i class="a"></i>Spoken for</span><span><i class="mine"></i>Set aside for you</span><span><i class="free"></i>Open</span></div>
+${weekSetHTML()}
 <details><summary>List of time blocks (${S.blocks.length})</summary><div class="blocklist">${S.blocks.map(b=>{const n=esc(activity(b.activity)?.name||'Removed activity');return `<div class="blockitem"><div><b>${n}</b><small>${dayNames(b.days)} · ${range(mins(b.start),toMin(b.hours))}</small></div><button class="small" data-block-edit="${b.id}" aria-label="Edit ${n}">Edit</button><button class="small" data-block-remove="${b.id}" aria-label="Remove ${n}">Remove</button></div>`}).join('')||'<p class="hint">Nothing placed yet.</p>'}</div></details>
 <div class="exportRow"><p>${pairs.length?'Fix the overlaps above to add your week to a calendar.':S.blocks.length?'Happy with your week? Put it where you’ll see it.':'Once you’ve placed something, you can send it to your calendar.'}</p><button class="primary" id="exportICS" ${S.blocks.length&&!pairs.length?'':'disabled'}>Download for my calendar</button></div>`
 }
 
+function blankWeek(){const f=first(),h=S.dayStart||0;S=fresh(false);if(f||h){S.firstDay=f;S.dayStart=h;S.week=nextStart(f)}}
+function midnightHTML(i){if(!off())return '';const n=(i+1)%7,d=new Date(S.week+'T12:00:00');d.setDate(d.getDate()+nth(i)+1);return `<div class="midnight" style="top:${(1440-off())/14.4}%"><span>${DAYS[n]} ${d.getDate()}</span></div>`}
+function weekSetHTML(){
+ const f=first(),h=S.dayStart||0,at=h?hourName(h).toLowerCase().replace(/ ([ap]m)/,(_,x)=>' '+x.toUpperCase()):'midnight'
+ return `<div class="weekSet"><span class="line2"><label>My week starts on <select id="firstDay">${LONG.map((d,i)=>`<option value="${i}" ${i===f?'selected':''}>${d}</option>`).join('')}</select></label> <label>at <select id="dayStart">${Array.from({length:24},(_,i)=>`<option value="${i}" ${i===h?'selected':''}>${i?hourName(i):'Midnight'}</option>`).join('')}</select></label></span><small>It ends the next ${LONG[f]} at ${at}. Still 168 hours.${h?` Each day runs ${at} to ${at}, and the dotted line is midnight.`:' Work nights or wake up late? Pick the time you usually wake up.'}</small></div>`
+}
+/* Keep every block at its real day and time, and move the frame around it */
+function setWeekStart(f,h){
+ if(f===first()&&h===(S.dayStart||0))return
+ const was=first(),old=off(),moved={}
+ for(const b of S.blocks){const k=Math.floor((mins(b.start)+old-h*60)/1440);moved[b.id]=k;b.days=b.days.map(d=>(d+k+7)%7)}
+ const diff=(f-was+10)%7-3,shift=w=>{const d=new Date(w+'T12:00:00');d.setDate(d.getDate()+diff);return localDate(d)}
+ S.week=shift(S.week);S.firstDay=f;S.dayStart=h;phoneDay=f;undo=null
+ changed();render()
+}
+document.addEventListener('change',e=>{if(['firstDay','dayStart'].includes(e.target.id)){const id=e.target.id;setWeekStart(+$('firstDay').value,+$('dayStart').value);$(id)?.focus({preventScroll:true})}})
 function coverage(){let m={};S.blocks.forEach(b=>m[b.activity]=(m[b.activity]||0)+b.hours*b.days.length);return m}
-function go(tab){S.tab=tab;render();window.scrollTo({top:0,behavior:'instant'})}function icsEscape(s){return String(s).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,')}function stamp(d){return localDate(d).replaceAll('-','')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00'}function exportICS(){if(!S.blocks.length||overlapPairs().length)return;let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Work With Jelly//168 Time Budget//EN','CALSCALE:GREGORIAN'];for(let b of S.blocks){let r=S.budget.find(x=>x.id===b.activity);if(!r)continue;for(let day of b.days){let [y,m,d]=S.week.split('-').map(Number),start=new Date(y,m-1,d+day,0,mins(b.start)),end=new Date(start);end.setMinutes(end.getMinutes()+Math.round(b.hours*60));lines.push('BEGIN:VEVENT',`UID:${S.week}-${b.id}-${day}@168.local`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z')}`,`DTSTART:${stamp(start)}`,`DTEND:${stamp(end)}`,`SUMMARY:${icsEscape(r.name)}`,'DESCRIPTION:Planned with 168','END:VEVENT')}}lines.push('END:VCALENDAR');download('168-time-blocks-'+S.week+'.ics',lines.join('\r\n')+'\r\n','text/calendar;charset=utf-8');$('calFile').textContent='168-time-blocks-'+S.week+'.ics';if(!$('calendarBox').open)$('calendarBox').showModal()}
-document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab||b.dataset.next){go(b.dataset.tab||b.dataset.next);return}switch(b.id){case'keepDemo':S.demo=false;render();break;case'mineNow':case'blank':if(confirm('Start a blank week? This clears what’s here now. To keep a copy, cancel and choose Download my data first.')){S=fresh(false);S.tab='audit';render()}break;case'copyAudit':transferAudit(false);break;case'transferCancel':resetTransfer();$('copyAudit').focus();break;case'transferAccept':transferAudit(true);break;case'copyBudget':{let t='Weekly time budget · '+S.week+'\n'+S.budget.map(r=>r.name+': '+hoursLabel(r.hours)+'').join('\n')+'\nAllocated: '+hoursLabel(sumBudget())+'\nRemaining: '+hoursLabel(168-sumBudget())+'';try{await navigator.clipboard.writeText(t);toast('Budget copied')}catch(e){download('168-budget.txt',t,'text/plain');toast('Budget exported as text')}break}case'saveJSON':download('168-time-budget-'+S.week+'.json',JSON.stringify(S,null,2),'application/json');toast('Data exported');break;case'exportICS':exportICS();break}});
+function go(tab){S.tab=tab;render();window.scrollTo({top:0,behavior:'instant'})}function icsEscape(s){return String(s).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,')}function stamp(d){return localDate(d).replaceAll('-','')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00'}function exportICS(){if(!S.blocks.length||overlapPairs().length)return;let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Work With Jelly//168 Time Budget//EN','CALSCALE:GREGORIAN'];for(let b of S.blocks){let r=S.budget.find(x=>x.id===b.activity);if(!r)continue;for(let day of b.days){let [y,m,d]=S.week.split('-').map(Number),start=new Date(y,m-1,d+nth(day),0,mins(b.start)+off()),end=new Date(start);end.setMinutes(end.getMinutes()+Math.round(b.hours*60));lines.push('BEGIN:VEVENT',`UID:${S.week}-${b.id}-${day}@168.local`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z')}`,`DTSTART:${stamp(start)}`,`DTEND:${stamp(end)}`,`SUMMARY:${icsEscape(r.name)}`,'DESCRIPTION:Planned with 168','END:VEVENT')}}lines.push('END:VCALENDAR');download('168-time-blocks-'+S.week+'.ics',lines.join('\r\n')+'\r\n','text/calendar;charset=utf-8');$('calFile').textContent='168-time-blocks-'+S.week+'.ics';if(!$('calendarBox').open)$('calendarBox').showModal()}
+document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab||b.dataset.next){go(b.dataset.tab||b.dataset.next);return}switch(b.id){case'keepDemo':S.demo=false;render();break;case'mineNow':case'blank':if(confirm('Start a blank week? This clears what’s here now. To keep a copy, cancel and choose Download my data first.')){blankWeek();S.tab='audit';render()}break;case'copyAudit':transferAudit(false);break;case'transferCancel':resetTransfer();$('copyAudit').focus();break;case'transferAccept':transferAudit(true);break;case'copyBudget':{let t='Weekly time budget · '+S.week+'\n'+S.budget.map(r=>r.name+': '+hoursLabel(r.hours)+'').join('\n')+'\nAllocated: '+hoursLabel(sumBudget())+'\nRemaining: '+hoursLabel(168-sumBudget())+'';try{await navigator.clipboard.writeText(t);toast('Budget copied')}catch(e){download('168-budget.txt',t,'text/plain');toast('Budget exported as text')}break}case'saveJSON':download('168-time-budget-'+S.week+'.json',JSON.stringify(S,null,2),'application/json');toast('Data exported');break;case'exportICS':exportICS();break}});
 let drag=null,skipClick=false
 function hoursLabel(h){
  const n=Math.round(h*60),m=Math.abs(n)
@@ -563,7 +586,7 @@ $('editForm').addEventListener('submit',e=>{e.preventDefault();saveActivity()})
 $('auditForm').addEventListener('submit',e=>{e.preventDefault();saveAudit()})
 document.addEventListener('change',e=>{
  const t=e.target
- if(t.id==='week'){const d=new Date(t.value+'T12:00:00');if(t.value&&!isNaN(d)){d.setDate(d.getDate()-((d.getDay()+6)%7));S.week=localDate(d);changed()}return render()}
+ if(t.id==='week'){const d=new Date(t.value+'T12:00:00');if(t.value&&!isNaN(d)){d.setDate(d.getDate()-((d.getDay()+6-first()+7)%7));S.week=localDate(d);changed()}return render()}
 })
 document.addEventListener('focusin',e=>{if(e.target.closest('.pair input'))e.target.select()})
 function render(){
@@ -619,7 +642,8 @@ function clashes(days,start,len,ignore=S.blocks){
  return out
 }
 /* Finding open time */
-const wants=(r,t)=>{
+const wants=(r,t)=>realWants(r,t).map(usual)
+const realWants=(r,t)=>{
  if(isMeal(r))return {1:[720],2:[720,1140],3:[480,720,1140]}[t]||[720]
  if(t===2)return [420,1260]
  const n=r.name
@@ -630,7 +654,7 @@ const gapStarts=()=>[...new Set([...QUARTERS,...S.blocks.map(b=>(mins(b.start)+t
 const apart=(a,b,len)=>{const d=Math.abs(a-b);return Math.min(d,1440-d)>=len}
 /* Every start that is open on all the given days, best first */
 function openStarts(r,run,days,len,near,taken=[]){
- const asleep=/sleep/i.test(r.name),awake=m=>asleep||m>=360&&m+len<=1380
+ const asleep=/sleep/i.test(r.name),awake=m=>{const t=isLate()?m+420:(m+off())%1440;return asleep||t>=360&&t+len<=1380}
  const gap=m=>{const d=Math.abs(m-near);return asleep?Math.min(d,1440-d):d}
  return gapStarts().filter(m=>days.every(d=>fits(run,d,m,len))&&taken.every(x=>apart(x,m,len))).sort((a,b)=>awake(b)-awake(a)||gap(a)-gap(b)||b-a)
 }
@@ -656,7 +680,7 @@ function session(r){
 }
 function dropOne(id,day,start,max=1440){
  const r=activity(id),len=r?Math.min(session(r),max,openRuns()[day*1440+start]):0;if(len<5)return
- act(`${r.name} added: ${DAYS[day]} ${range(start,len)}`,()=>S.blocks.push({id:uid(),activity:id,days:[day],start:timeStr(start),hours:len/60}))
+ act(`${r.name} added: ${DAYS[(day+nextDay(start))%7]} ${range(start,len)}`,()=>S.blocks.push({id:uid(),activity:id,days:[day],start:timeStr(start),hours:len/60}))
 }
 
 /* Plan dialog */
@@ -712,10 +736,10 @@ function drawPlan(){
  const picks=P.times.length===1&&!P.custom?open.filter((m,i,a)=>a.slice(0,i).every(x=>Math.abs(x-m)>=Math.min(P.len,60))).slice(0,3).map((m,i)=>`<button type="button" data-f="q${i}" data-open="${m}">${clock(m)}</button>`).join(''):same?'<button type="button" data-f="same" data-same>Move to open times</button>':''
  const lead=picks?(P.times.length===1&&!P.custom?'Open instead:':'There’s open time on these days.'):moved?'No single time is open on all of these days, but each day has room.':longest>=15?`The longest opening on all of these days is ${lenLabel(longest)}.`:'There’s no room left on at least one of these days. Try other days.'
  msg=`<strong>${names.length?'Already taken by '+esc(names.join(' and ')):'These times overlap each other'}</strong>On ${days}. ${lead}<div class="line">${picks}${moved&&!picks?'<button type="button" data-f="spread" data-spread>Fit each day separately</button>':''}${!picks&&!moved&&longest>=15?`<button type="button" data-f="fit" data-fit="${longest}">Shorten to ${lenLabel(longest)}</button>`:''}</div>`
- }else msg=`<strong>${P.custom?count+' open spots, '+lenLabel(P.len)+' each':dayNames(P.days)+', '+P.times.map(t=>range(t,P.len)).join(' and ')}</strong>${lenLabel(total)} of ${lenLabel(budget)} placed${over<0?`, ${lenLabel(-over)} left for later`:''}${P.raise?' (budget raised)':''}<span class="fill"><i style="width:${100*total/budget}%"></i></span>`
+ }else msg=`<strong>${P.custom?count+' open spots, '+lenLabel(P.len)+' each':dayNames(P.days)+', '+P.times.map(t=>range(t,P.len)).join(' and ')}</strong>${lenLabel(total)} of ${lenLabel(budget)} placed${over<0?`, ${lenLabel(-over)} left for later`:''}${P.raise?' (budget raised)':''}${sessions().some(x=>nextDay(x.start))?'<em>Times after midnight land on the next calendar day.</em>':''}<span class="fill"><i style="width:${100*total/budget}%"></i></span>`
  /* One open time for each part of the day */
  const PARTS=[['Morning',300,720],['Afternoon',720,1020],['Evening',1020,1320],['Night',1320,1740]]
- const chips=P.custom||P.times.length!==1?[]:PARTS.map(([n,a,z])=>[n,open.find(m=>{const q=m<300?m+1440:m;return q>=a&&q<z})]).filter(x=>x[1]!==undefined)
+ const chips=P.custom||P.times.length!==1?[]:PARTS.map(([n,a,z])=>[n,open.find(m=>{const t=(m+off())%1440,q=t<300?t+1440:t;return q>=a&&q<z})]).filter(x=>x[1]!==undefined)
  const length=`<select data-f="len" data-len aria-label="How long">${options(LENGTHS,P.len,v=>lenLabel(v)+(!P.custom&&P.times.length===1?' (until '+clock(P.times[0]+v)+')':''))}</select>`
  const when=P.custom?`<div class="when"><span class="lab">Each</span>${length}</div><div class="eachDay">${P.custom.map((c,i)=>`<div class="when"><span class="lab">${DAYS[c.day]}</span><select data-f="c${i}" data-custom="${i}" aria-label="${LONG[c.day]} start time">${startMenu([c.day],c.start,run,P.custom.filter((x,j)=>j!==i&&x.day===c.day).map(x=>x.start))}</select></div>`).join('')}</div><button type="button" class="text" data-f="same" data-same>Use the same time every day</button>`
  :P.times.map((t,i)=>`<div class="when"><select data-f="t${i}" data-time="${i}" aria-label="Start time">${startMenu(P.days,t,run,P.times.filter((x,j)=>j!==i))}</select>${i===0?`<span>for</span>${length}`:`<button type="button" class="remove" data-time-remove="${i}" aria-label="Remove this time">×</button>`}</div>`).join('')
@@ -725,7 +749,7 @@ function drawPlan(){
  $('planBody').innerHTML=`<h2 id="planTitle">${b?'Edit':'Plan'} ${esc(r.name)}</h2><p class="sub">${b?lenLabel(budget)+' budgeted this week':lenLabel(leftMin(r))+' to place this week'}</p>
  ${many?`<fieldset><legend>What do you want to change?</legend><div class="seg"><button type="button" data-f="s1" data-scope="one" aria-pressed="${one}">Just ${LONG[P.origin]}</button><button type="button" data-f="s2" data-scope="all" aria-pressed="${!one}">All ${b.days.length} days</button></div></fieldset>`:''}
  ${!b?`<fieldset><legend>How do you want to split it?</legend><div class="splits">${P.options.map((o,i)=>`<button type="button" data-f="o${i}" data-split="${i}" aria-pressed="${P.days.length===o.n&&perDayCount===o.t&&P.len===o.len}"><b>${o.n*o.t} × ${lenLabel(o.len)}</b><small>${o.t===2?'twice a day':o.t===3?'3 times a day':o.n===7?'every day':o.n===1?'all at once':o.n+' days'}</small></button>`).join('')}</div></fieldset>`:''}
- <fieldset><legend>${one?'Which day?':'Which days?'}</legend><div class="days">${DAYS.map((d,i)=>`<label><input type="checkbox" data-f="d${i}" data-plan-day="${i}" aria-label="${LONG[i]}" ${P.days.includes(i)?'checked':''}><span>${d}</span></label>`).join('')}</div></fieldset>
+ <fieldset><legend>${one?'Which day?':'Which days?'}</legend><div class="days">${inOrder((d,i)=>`<label><input type="checkbox" data-f="d${i}" data-plan-day="${i}" aria-label="${LONG[i]}" ${P.days.includes(i)?'checked':''}><span>${d}</span></label>`).join('')}</div></fieldset>
  <fieldset><legend>What time?</legend>${when}</fieldset>
  <div class="result" data-over="${over>0||bad.length>0}" aria-live="polite" style="${tone(r)}">${msg}</div>
  <div class="actions">${b?`<button type="button" class="del" data-plan-delete>${one?'Remove '+LONG[P.origin]:many?'Remove all '+b.days.length:'Remove'}</button>`:''}<button type="button" data-close>Cancel</button><button type="submit" class="primary" ${over>0||bad.length||!count?'disabled':''}>${b?'Save':'Add to calendar'}</button></div>`
@@ -736,7 +760,7 @@ $('planForm').addEventListener('click',e=>{
  const d=t.dataset
  if('split' in d)applySplit(P.options[d.split])
  else if('scope' in d){P.scope=d.scope;P.raise=null;P.custom=null;P.times=[mins(P.edit.start)];P.len=toMin(P.edit.hours);P.days=d.scope==='one'?[P.origin]:[...P.edit.days]}
- else if('timeAdd' in d){const r=activity(P.id),near=Math.min(1260,Math.max(...P.times)+300);P.times.push(openStarts(r,openRuns(others()),P.days,P.len,near,P.times)[0]??near);P.touched=true}
+ else if('timeAdd' in d){const r=activity(P.id),near=Math.min(off()?1380:1260,Math.max(...P.times)+300);P.times.push(openStarts(r,openRuns(others()),P.days,P.len,near,P.times)[0]??near);P.touched=true}
  else if('open' in d){P.times=[+d.open];P.touched=true}
  else if('same' in d){const r=activity(P.id),run=openRuns(others()),t=P.custom?1:P.times.length;P.times=commonTimes(r,run,P.days,P.len,t)||wants(r,t);P.custom=null}
  else if('spread' in d){const r=activity(P.id),run=openRuns(others());P.custom=P.days.flatMap(day=>P.times.map(start=>({day,start})));P.custom=P.custom.every(c=>fits(run,c.day,c.start,P.len))?P.custom:perDay(r,run,P.days,P.len,P.times.length)||P.custom}
@@ -785,7 +809,7 @@ addEventListener('resize',fitDay)
 let spot=null
 function openChooser(day,start,until){
  spot={day,start,max:until}
- $('chooseTitle').textContent=`${LONG[day]}, ${clock(start)}`
+ $('chooseTitle').textContent=`${LONG[(day+nextDay(start))%7]}, ${clock(start)}`
  const open=S.budget.filter(r=>leftMin(r)>0)
  $('chooseSub').textContent=open.length?`Open for ${lenLabel(until)}${until<1440?', until '+clock(start+until):''}. What goes here?`:'Your whole budget is already placed. Raise an activity’s hours in Budget to add more.'
  $('chooseList').innerHTML=open.map(r=>`<button type="button" data-choose="${r.id}" style="${tone(r)}"><i class="dot"></i><b>${esc(r.name)}</b><small>adds ${lenLabel(Math.min(until,session(r)))} of ${lenLabel(leftMin(r))} left</small></button>`).join('')
@@ -892,7 +916,7 @@ function track(){
  a.next=want
  }
  const key=JSON.stringify(a.next)+note
- if(a.key!==key){ghost(a.next);a.key=key;a.tag.textContent=`${DAYS[a.next.day]} ${range(a.next.start,a.next.len)} · ${lenLabel(a.next.len)}${note}`}
+ if(a.key!==key){ghost(a.next);a.key=key;a.tag.textContent=`${DAYS[(a.next.day+nextDay(a.next.start))%7]} ${range(a.next.start,a.next.len)} · ${lenLabel(a.next.len)}${note}`}
  if(bx!==grid.scrollLeft)a.frame=requestAnimationFrame(track)
 }
 document.addEventListener('pointerdown',e=>{
@@ -934,7 +958,7 @@ function finishDrag(cancel){
 }
 function commitMove(scope){
  const {b,day,next:n,resize}=pendingMove,name=activity(b.activity)?.name||'Block',to={start:timeStr(n.start),hours:n.len/60}
- act(`${name} ${resize?'is now '+lenLabel(n.len):'moved to '+(scope==='one'?DAYS[n.day]+' ':'')+clock(n.start)}`,()=>{
+ act(`${name} ${resize?'is now '+lenLabel(n.len):'moved to '+(scope==='one'?DAYS[(n.day+nextDay(n.start))%7]+' ':'')+clock(n.start)}`,()=>{
  S.blocks=scope==='all'?S.blocks.map(x=>x===b?{...b,...to}:x):b.days.length===1?S.blocks.map(x=>x===b?{...b,...to,days:[n.day]}:x):[...without(b,day),{id:uid(),activity:b.activity,days:[n.day],...to}]
  })
 }
